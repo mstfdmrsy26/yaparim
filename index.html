@@ -1291,22 +1291,19 @@
                 if (rawTasks) {
                     tasks = JSON.parse(rawTasks);
                 } else {
-                    const samples = getInitialSampleBundle();
-                    tasks = samples.tasks;
-                    routines = samples.routines;
+                    tasks = [];
                     saveTasksAndRoutines();
                 }
 
                 if (rawRoutines) {
                     routines = JSON.parse(rawRoutines);
-                } else if (routines.length === 0) {
-                    routines = getInitialSampleBundle().routines;
+                } else {
+                    routines = [];
                     saveTasksAndRoutines();
                 }
             } catch (e) {
-                const samples = getInitialSampleBundle();
-                tasks = samples.tasks;
-                routines = samples.routines;
+                tasks = [];
+                routines = [];
             }
 
             try {
@@ -1314,11 +1311,11 @@
                 if (rawStickies) {
                     stickyNotes = JSON.parse(rawStickies);
                 } else {
-                    stickyNotes = getSampleStickyNotes();
+                    stickyNotes = [];
                     saveStickiesToStorage();
                 }
             } catch (e) {
-                stickyNotes = getSampleStickyNotes();
+                stickyNotes = [];
             }
 
             try {
@@ -1349,131 +1346,11 @@
         }
 
         function getInitialSampleBundle() {
-            const now = Date.now();
-            const todayStr = formatDateYMD(new Date());
-            const in45Mins = toLocalDatetimeInputValue(new Date(now + 45 * 60 * 1000));
-
-            const sampleRoutines = [
-                {
-                    id: 'routine-daily-1',
-                    title: 'Günlük Gelen Kutusu & Günün Önceliklerini Planla',
-                    priority: 'high',
-                    category: 'Günlük Rutin',
-                    notes: '- Slack ve e-posta bildirimlerini gözden geçir\n- Bugün mutlaka bitecek en önemli 3 görevi netleştir',
-                    recurrence: {
-                        type: 'daily',
-                        daysOfWeek: [1, 2, 3, 4, 5],
-                        dayOfMonth: 1,
-                        time: '09:00'
-                    },
-                    active: true,
-                    lastGeneratedDate: todayStr,
-                    createdAt: new Date(now - 86400000).toISOString()
-                },
-                {
-                    id: 'routine-weekly-1',
-                    title: 'Haftalık Ekip Senkronizasyonu & Durum Raporu',
-                    priority: 'medium',
-                    category: 'Toplantı',
-                    notes: 'Tamamlanan maddeleri ve haftanın blokajlarını özetle.',
-                    recurrence: {
-                        type: 'weekly',
-                        daysOfWeek: [1, 4], // Pazartesi ve Perşembe
-                        dayOfMonth: 1,
-                        time: '10:00'
-                    },
-                    active: true,
-                    lastGeneratedDate: todayStr,
-                    createdAt: new Date(now - 172800000).toISOString()
-                },
-                {
-                    id: 'routine-monthly-1',
-                    title: 'Aylık Abonelik, Fatura & Bütçe Kontrolü',
-                    priority: 'low',
-                    category: 'Finans',
-                    notes: 'Kurumsal yazılım aboneliklerini ve aylık gider tablosunu kontrol et.',
-                    recurrence: {
-                        type: 'monthly',
-                        daysOfWeek: [1],
-                        dayOfMonth: 15,
-                        time: '11:00'
-                    },
-                    active: true,
-                    lastGeneratedDate: null,
-                    createdAt: new Date(now - 250000000).toISOString()
-                }
-            ];
-
-            const sampleTasks = [
-                {
-                    id: 'task-' + (now - 4000),
-                    title: 'Günlük Gelen Kutusu & Günün Önceliklerini Planla',
-                    status: 'todo',
-                    priority: 'high',
-                    category: 'Günlük Rutin',
-                    notes: '- Slack ve e-posta bildirimlerini gözden geçir\n- Bugün mutlaka bitecek en önemli 3 görevi netleştir',
-                    comments: [
-                        { id: 'c-1', text: 'Bu görev Günlük Tekrarlayan Rutin şablonundan otomatik oluşturuldu.', createdAt: new Date(now - 1800000).toISOString() }
-                    ],
-                    reminder: { datetime: in45Mins, notified: false },
-                    routineId: 'routine-daily-1',
-                    recurrence: sampleRoutines[0].recurrence,
-                    generatedForDate: todayStr,
-                    createdAt: new Date(now - 3600000).toISOString()
-                },
-                {
-                    id: 'task-' + (now - 3000),
-                    title: 'API performans iyileştirmesi ve önbellek katmanı testi',
-                    status: 'inprogress',
-                    priority: 'urgent',
-                    category: 'Yazılım',
-                    notes: 'Yanıt sürelerini 120ms altına indirmek için sorgu optimizasyonu yapılıyor.',
-                    comments: [
-                        { id: 'c-2', text: 'Test ortamında önbellek devreye alındı, sonuçlar başarılı.', createdAt: new Date(now - 5400000).toISOString() }
-                    ],
-                    reminder: null,
-                    routineId: null,
-                    recurrence: null,
-                    createdAt: new Date(now - 86400000).toISOString()
-                },
-                {
-                    id: 'task-' + (now - 1000),
-                    title: 'Yaparım! v2.0 Rutin Motoru & Masaüstü Güncelleme Köprüsü kurulumu',
-                    status: 'done',
-                    priority: 'medium',
-                    category: 'Sistem',
-                    notes: 'Günlük/Haftalık/Aylık tekrarlayan görevler ve canlı güncelleme köprüsü hazır!',
-                    comments: [],
-                    reminder: null,
-                    routineId: null,
-                    recurrence: null,
-                    createdAt: new Date(now - 190000000).toISOString()
-                }
-            ];
-
-            return { tasks: sampleTasks, routines: sampleRoutines };
+            return { tasks: [], routines: [] };
         }
 
         function getSampleStickyNotes() {
-            const now = Date.now();
-            return [
-                {
-                    id: 'sticky-' + (now - 5000),
-                    title: '⚡ Günün Odak Mottosu',
-                    content: 'Tekrarlayan günlük işleri otomatiğe bağla, zihnini yaratıcı işlere sakla! İstediğin notu alttaki butonla hemen göreve dönüştürebilirsin.',
-                    color: 'yellow',
-                    pinned: true,
-                    updatedAt: new Date(now - 3600000).toISOString()
-                },
-                {
-                    id: 'sticky-' + (now - 3000),
-                    title: '📌 Toplantıda Sorulacaklar',
-                    content: '1. Masaüstü güncelleme köprüsü için GitHub repo adresi\n2. Slack & Gmail akışı için çalışma alanı izinleri',
-                    color: 'pink',
-                    pinned: false,
-                    updatedAt: new Date(now - 7200000).toISOString()
-                }
-            ];
+            return [];
         }
 
         // ==========================================
