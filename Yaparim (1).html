@@ -1,832 +1,18 @@
 <!DOCTYPE html>
-<html lang="tr" class="h-full dark"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
-        window.__firebase_config = firebaseConfig;
-        window.__initial_auth_token = initialAuthToken;
-        window.__app_id = appId;
-            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6IjExNjRiNzdiNDMzZDdhMDAyMWI4NjE4YjhjYTU3ZTMyZGI5MWUxMTMiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIwNTUyNzA3Mjk3NjAzNTQ1NjA5NyIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjXzI5M2FkZmFmYWExY2E5ZTBfaW5kZXguaHRtbC03MDUifSwiZXhwIjoxNzk2MjIxMDM3LCJpYXQiOjE3OTYyMTc0MzcsImFsZyI6IlJTMjU2In0.NR3sW99wDwwGwPPJPZPJrlksvFABfp-0wSq53MzJE2gz8hAK0tmroSt2l_3dvWe1s9oCOKe6CTWykIikAF7HRWwknRFLP-s170NNzRQUXqHqrNVhTlRsHlf82k56n-d0V1eYenOsekcM9keAloZIvEEnRm4LiHl24ZXitDB3bKXlUchKPW6yDGZKhRiUUcVQAW4ZQS9Jn1ETUPrcDaBLXjGqM_XanfT34IElbZ6hJmPhAtNNfKPBfqTRQPGNahWsKrKKD28n8Bbxt-C516vjGkuwcH1PWUhIM1TilryDBcxxi0o0qEPEaTZ66gb80SPcYm2JdpHPcq_cnjM7r9VAwg","c_293adfafaa1ca9e0_index.html-705")</script><script data-bard-client-injected="true">
-  document.addEventListener('input', (event) => {
-    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
-      const clonedDoc = document.cloneNode(true);
-      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
-      injectedScripts.forEach(el => el.remove());
-      window.parent.postMessage({
-        type: 'inlineEdit',
-        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
-      }, '*');
-    }
-  });
-</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
-</script><script data-bard-client-injected="true">(function() {
-  const SCROLL_KEYS = new Set([
-    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
-    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
-  ]);
-  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
-
-  function isTextEntryTarget(target) {
-    if (!target) return false;
-    const tagName = target.tagName;
-    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
-        tagName === 'SELECT' || target.isContentEditable === true;
-  }
-
-  // An element absorbs the key only if it both overflows on the axis being
-  // scrolled and is configured to scroll on that axis. The cheap dimension
-  // test runs first because getComputedStyle forces a style recalc, and this
-  // runs on every keypress. Each axis is read from its own longhand: the
-  // 'overflow' shorthand serializes as two values when the axes differ, which
-  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
-  function canScroll(node, horizontal) {
-    const overflows = horizontal ? node.scrollWidth > node.clientWidth
-                                 : node.scrollHeight > node.clientHeight;
-    if (!overflows) return false;
-    const style = window.getComputedStyle(node);
-    const overflow = horizontal ? style.overflowX : style.overflowY;
-    return overflow === 'auto' || overflow === 'scroll';
-  }
-
-  // Walks up from the event target so nested scrollers keep their behavior.
-  // <body> is included because pages that pin the root height make it the
-  // scroll container.
-  function hasScrollableAncestor(target, horizontal) {
-    let node = target;
-    while (node && node !== document.documentElement) {
-      if (canScroll(node, horizontal)) return true;
-      node = node.parentElement;
-    }
-    return false;
-  }
-
-  function rootCanScroll(horizontal) {
-    const scroller = document.scrollingElement || document.documentElement;
-    if (!scroller) return false;
-    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
-    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
-                      : scroller.scrollHeight > window.innerHeight + 1;
-  }
-
-  window.addEventListener('keydown', function(event) {
-    if (!SCROLL_KEYS.has(event.key)) return;
-    if (event.defaultPrevented) return;
-    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
-    // reserved for shortcuts, so none of them are scroll intent.
-    if (event.altKey || event.metaKey || event.ctrlKey) return;
-
-    const target = event.target;
-    if (isTextEntryTarget(target)) return;
-
-    // Anything that can still absorb the scroll gets to keep it.
-    const horizontal = HORIZONTAL_KEYS.has(event.key);
-    if (rootCanScroll(horizontal)) return;
-    if (hasScrollableAncestor(target, horizontal)) return;
-
-    event.preventDefault();
-  }, {capture: true, passive: false});
-})();</script><script data-bard-client-injected="true">(function() {
-  // Ensure this script is executed only once
-  if (window.firebaseAuthBridgeScriptLoaded) {
-    return;
-  }
-  window.firebaseAuthBridgeScriptLoaded = true;
-
-  let nextTokenPromiseId = 0;
-
-  // Stores { resolve, reject } for ongoing token requests
-  const pendingTokenPromises = {};
-
-  // Listen for messages from the Host Application
-  window.addEventListener('message', function(event) {
-
-    const messageData = event.data;
-
-  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
-      const { success, token, error, promiseId } = messageData ?? {};
-      if (pendingTokenPromises[promiseId]) {
-        if (success) {
-          pendingTokenPromises[promiseId].resolve(token);
-        } else {
-          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
-        }
-        delete pendingTokenPromises[promiseId];
-      }
-    }
-  });
-
-  // Expose a function for the Generated App to request a new Firebase token
-  window.requestNewFirebaseToken = function() {
-    const currentPromiseId = nextTokenPromiseId++;
-    const promise = new Promise((resolve, reject) => {
-      pendingTokenPromises[currentPromiseId] = { resolve, reject };
-    });
-    if (window.parent && window.parent !== window) {
-      window.parent.postMessage({
-        type: 'REQUEST_NEW_FIREBASE_TOKEN',
-        promiseId: currentPromiseId
-      }, '*');
-    } else {
-      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
-      delete pendingTokenPromises[currentPromiseId];
-    }
-    return promise;
-  };
-})();</script><script data-bard-client-injected="true">
-let realOriginalGetUserMedia = null;
-if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
-}
-
-(function() {
-  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
-    try {
-      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
-        get: function() {
-          return undefined; // Or throw an error
-        },
-        configurable: false
-      });
-    } catch (error) {
-      console.error("Error defining prototype getter:", error);
-    }
-  }
-})();
-
-(function() {
-  const pendingMediaResolvers = {};
-  let nextMediaPromiseId = 0;
-
-  function requestMediaPermissions(constraints) {
-    const mediaPromiseId = nextMediaPromiseId++;
-    const promise = new Promise((resolve, reject) => {
-      pendingMediaResolvers[mediaPromiseId] = (granted) => {
-        delete pendingMediaResolvers[mediaPromiseId];
-        resolve(granted);
-      };
-    });
-
-    window.parent.postMessage({
-      type: 'requestMediaPermission',
-      constraints: constraints,
-      promiseId: mediaPromiseId,
-    }, '*');
-
-    return promise;
-  }
-
-  let originalGetUserMedia = realOriginalGetUserMedia;
-
-  function interceptGetUserMedia() {
-    if (navigator.mediaDevices) {
-      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
-        value: function(constraints) {
-          return requestMediaPermissions(constraints).then((granted) => {
-            if (granted) {
-              if (originalGetUserMedia) {
-                return originalGetUserMedia(constraints);
-              } else {
-                throw new Error("Original getUserMedia not available.");
-              }
-            } else {
-              throw new DOMException('Permission denied', 'NotAllowedError');
-            }
-          });
-        },
-        writable: false,
-        configurable: false
-      });
-    }
-  }
-
-  interceptGetUserMedia();
-
-  const observer = new MutationObserver(function(mutationsList, observer) {
-    for (const mutation of mutationsList) {
-      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
-        interceptGetUserMedia();
-      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
-        interceptGetUserMedia();
-      } else if (mutation.type === 'childList' && mutation.addedNodes) {
-        mutation.addedNodes.forEach(node => {
-          if (node === navigator.mediaDevices) {
-            interceptGetUserMedia();
-          }
-        });
-      }
-    }
-  });
-
-  function interceptSpeechRecognition() {
-    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
-      return;
-    }
-
-    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-
-    const SpeechRecognitionWrapper = function(...args) {
-      const recognizer = new OriginalSpeechRecognition(...args);
-      const originalStart = recognizer.start.bind(recognizer);
-
-      recognizer.start = function() {
-        requestMediaPermissions({ audio: true }).then(granted => {
-          if (granted) {
-            originalStart();
-          } else {
-            const errorEvent = new SpeechRecognitionErrorEvent('error');
-            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
-            recognizer.dispatchEvent(errorEvent);
-          }
-        });
-      };
-
-      return recognizer;
-    };
-
-    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
-    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
-
-    if (window.SpeechRecognition) {
-      window.SpeechRecognition = SpeechRecognitionWrapper;
-    }
-    if (window.webkitSpeechRecognition) {
-      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
-    }
-  }
-
-  interceptSpeechRecognition();
-
-  window.addEventListener('message', function(event) {
-    if (event.data) {
-      if (event.data.type === 'resolveMediaPermission') {
-        const { promiseId, granted } = event.data;
-        if (pendingMediaResolvers[promiseId]) {
-          pendingMediaResolvers[promiseId](granted);
-        }
-      }
-    }
-  });
-
-})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
-function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
-
- Copyright The Closure Library Authors.
- SPDX-License-Identifier: Apache-2.0
-*/
-function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
-let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
-null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
-G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
-16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
-(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
-(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
-url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
-</script><script data-bard-client-injected="true">((function(modelInformation) {
-  const originalFetch = window.fetch;
-  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
-  let googleLlmBaseApiUrls = [
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
-  ];
-  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
-    googleLlmBaseApiUrls.push(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
-    );
-  });
-  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
-    googleLlmBaseApiUrls.push(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
-    );
-  });
-  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
-    googleLlmBaseApiUrls.push(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
-    );
-  });
-  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
-    googleLlmBaseApiUrls.push(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
-    );
-  });
-
-  const pendingFetchResolvers = {};
-  let nextPromiseId = 0;
-
-  function handleStringInput(input, optionsArgument) {
-    const actualUrl = input;
-    const fetchCallArgs = [actualUrl, optionsArgument];
-    const effectiveOptions = optionsArgument || {};
-    const bodyForApiKeyCheck = effectiveOptions.body;
-    const bodyForPostMessage = effectiveOptions.body;
-    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
-  }
-
-  function handleRequestInput(input, optionsArgument) {
-    const actualUrl = input.url;
-    const fetchCallArgs = [input, optionsArgument];
-    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
-    let bodyForApiKeyCheck;
-    let bodyForPostMessage;
-
-    if (optionsArgument) {
-      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
-      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
-      if ('body' in optionsArgument) {
-        bodyForApiKeyCheck = optionsArgument.body;
-        bodyForPostMessage = optionsArgument.body;
-      } else {
-        bodyForApiKeyCheck = undefined;
-        bodyForPostMessage = input.body;
-      }
-    } else {
-      bodyForApiKeyCheck = undefined;
-      bodyForPostMessage = input.body;
-    }
-    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
-  }
-
-  window.fetch = function(input, optionsArgument) {
-    let actualUrl;
-    let fetchCallArgs;
-    let effectiveOptions = {};
-    let bodyForApiKeyCheck;
-    let bodyForPostMessage;
-
-    if (typeof input === 'string') {
-      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
-    } else if (input instanceof Request) {
-      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
-    } else {
-      return originalFetch.apply(window, [input, optionsArgument]);
-    }
-
-    effectiveOptions.method = effectiveOptions.method || 'GET';
-    if (!effectiveOptions.headers) {
-      effectiveOptions.headers = new Headers();
-    }
-
-
-    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
-      let apiKeyIsNull = true;
-
-      const regex = new RegExp("models/([^:]+)");
-      const modelNameMatch = actualUrl.match(regex);
-      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
-
-
-      try {
-        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
-        const apiKeyParam = urlObject.searchParams.get('key');
-        if (apiKeyParam) {
-          apiKeyIsNull = false;
-        }
-      } catch (e) {
-        // Continue checks even if URL parsing fails
-      }
-
-      if (apiKeyIsNull && effectiveOptions.headers) {
-        const h = new Headers(effectiveOptions.headers);
-        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
-        if (apiKeyHeaderValue) {
-          apiKeyIsNull = false;
-          return originalFetch.apply(window, fetchCallArgs);
-        }
-      }
-
-      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
-        try {
-          const bodyData = JSON.parse(bodyForApiKeyCheck);
-          if (bodyData && bodyData.apiKey) {
-            apiKeyIsNull = false;
-            return originalFetch.apply(window, fetchCallArgs);
-          }
-        } catch (e) {
-          // Ignore JSON parsing errors
-        }
-      }
-
-      if(apiKeyIsNull) {
-        const promiseId = nextPromiseId++;
-        const promise = new Promise((resolve) => {
-          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
-            delete pendingFetchResolvers[promiseId];
-            resolve(resolvedResponse);
-          };
-        });
-
-        let serializedBodyForPostMessage;
-        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
-            serializedBodyForPostMessage = bodyForPostMessage;
-        } else if (bodyForPostMessage instanceof ReadableStream) {
-            serializedBodyForPostMessage = null;
-        } else {
-            try {
-                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
-            } catch (e) {
-                serializedBodyForPostMessage = null;
-            }
-        }
-
-        const messageOptions = {
-            method: effectiveOptions.method,
-            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
-            body: serializedBodyForPostMessage
-        };
-
-        window.parent.postMessage({
-          type: 'requestFetch',
-          url: actualUrl,
-          modelName: modelName,
-          options: messageOptions,
-          promiseId: promiseId,
-        }, '*');
-
-        return promise;
-      }
-      return originalFetch.apply(window, fetchCallArgs);
-    }
-    return originalFetch.apply(window, fetchCallArgs);
-  };
-
-  window.addEventListener('message', function(event) {
-    if (event.data && event.data.type === 'resolveFetch') {
-      const { promiseId, response } = event.data;
-      if (pendingFetchResolvers[promiseId]) {
-        try {
-          const reconstructedResponse = new Response(response.body, {
-            status: response.status,
-            statusText: response.statusText,
-            headers: new Headers(response.headers),
-          });
-          pendingFetchResolvers[promiseId](reconstructedResponse);
-        } catch (error) {
-          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
-        }
-      }
-    }
-  });
-
-}))({"textModelName":"gemini-3-flash-preview","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
-  const OVERLAY_SELECTOR =
-    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
-
-  function isVisibleOverlay(element) {
-    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
-      return false;
-    }
-    if (window.getComputedStyle(element).visibility === 'hidden') {
-      return false;
-    }
-    for (let cur = element; cur; cur = cur.parentElement) {
-      if (window.getComputedStyle(cur).display === 'none') {
-        return false;
-      }
-    }
-    return true;
-  }
-
-  function hasOpenOverlay() {
-    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
-    for (let i = 0; i < candidates.length; i++) {
-      if (isVisibleOverlay(candidates[i])) {
-        return true;
-      }
-    }
-    try {
-      if (document.querySelector('[popover]:popover-open')) {
-        return true;
-      }
-    } catch (e) {
-      // Ignore engines that do not support :popover-open.
-    }
-    return false;
-  }
-
-  function isNonEmptySearchInput(target) {
-    return (
-      Boolean(target) &&
-      target.tagName === 'INPUT' &&
-      typeof target.type === 'string' &&
-      target.type.toLowerCase() === 'search' &&
-      typeof target.value === 'string' &&
-      target.value.length > 0
-    );
-  }
-
-  function shouldIgnoreEscape(event) {
-    return (
-      event.key !== 'Escape' ||
-      event.altKey ||
-      event.ctrlKey ||
-      event.metaKey ||
-      event.shiftKey ||
-      event.isComposing ||
-      event.repeat ||
-      event.keyCode === 229 ||
-      isNonEmptySearchInput(event.target)
-    );
-  }
-
-  let shouldIgnoreCaptureState = false;
-
-  window.addEventListener(
-    'keydown',
-    function(event) {
-      if (event.key === 'Escape') {
-        shouldIgnoreCaptureState =
-          hasOpenOverlay() || isNonEmptySearchInput(event.target);
-      }
-    },
-    {capture: true},
-  );
-
-  window.addEventListener('keydown', function(event) {
-    if (
-      shouldIgnoreEscape(event) ||
-      event.defaultPrevented ||
-      shouldIgnoreCaptureState
-    ) {
-      return;
-    }
-    const wasBlockedOnCapture = shouldIgnoreCaptureState;
-    queueMicrotask(function() {
-      if (event.defaultPrevented || wasBlockedOnCapture) {
-        return;
-      }
-      if (window.parent && window.parent !== window) {
-        window.parent.postMessage({'type': 'escapeKey'}, '*');
-      }
-    });
-  });
-})();</script><script data-bard-client-injected="true">(function() {
-  function normalizeSlug(str) {
-    try {
-      return str
-        .trim()
-        .toLowerCase()
-        .replace(/[^p{L}p{N}s_-]/gu, '')
-        .replace(/s+/g, '-');
-    } catch (e) {
-      return str
-        .trim()
-        .toLowerCase()
-        .replace(/[^a-z0-9s_-]/g, '')
-        .replace(/s+/g, '-');
-    }
-  }
-
-  function findTargetElement(hash) {
-    if (!hash || hash === '#') {
-      return null;
-    }
-    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
-    let decodedId = rawId;
-    try {
-      decodedId = decodeURIComponent(rawId);
-    } catch (e) {
-      // Ignore URI malformed errors.
-    }
-
-    // 1. Direct ID match (raw and decoded).
-    let target = document.getElementById(rawId) || document.getElementById(decodedId);
-    if (target) {
-      return target;
-    }
-
-    // 2. Name attribute match (<a name="...">).
-    try {
-      if (typeof CSS !== 'undefined' && CSS.escape) {
-        target =
-          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
-          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
-      } else {
-        const namedElements = document.getElementsByName(rawId);
-        if (namedElements && namedElements.length > 0) {
-          return namedElements[0];
-        }
-      }
-    } catch (e) {
-      // Ignore querySelector syntax errors.
-    }
-    if (target) {
-      return target;
-    }
-
-    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
-    const targetSlug = normalizeSlug(decodedId);
-    if (targetSlug) {
-      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
-        if (normalizeSlug(heading.textContent || '') === targetSlug) {
-          return heading;
-        }
-      }
-    }
-
-    return null;
-  }
-
-  document.addEventListener('click', function(event) {
-    const target = event.target;
-    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
-    if (!anchor) {
-      return;
-    }
-
-    const href = anchor.getAttribute('href');
-    if (
-      !href ||
-      href.trim().toLowerCase().startsWith('javascript:') ||
-      anchor.hasAttribute('download')
-    ) {
-      return;
-    }
-
-    // Check if the link is an in-page hash / anchor link.
-    if (href.startsWith('#')) {
-      event.preventDefault();
-      const targetElement = findTargetElement(href);
-      if (targetElement) {
-        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
-      }
-      return;
-    }
-
-    // Check if the URL has the same origin/pathname but with a hash.
-    try {
-      const url = new URL(anchor.href, window.location.href);
-      if (
-        url.hash &&
-        url.origin === window.location.origin &&
-        url.pathname === window.location.pathname
-      ) {
-        event.preventDefault();
-        const targetElement = findTargetElement(url.hash);
-        if (targetElement) {
-          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
-        }
-        return;
-      }
-    } catch (e) {
-      // Fall through if URL parsing fails.
-    }
-
-    // For all external or full navigation links, prevent iframe-level navigation
-    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
-    // safely in a new tab/window.
-    if (anchor.target !== '_blank') {
-      event.preventDefault();
-      window.open(anchor.href, '_blank', 'noopener,noreferrer');
-    }
-  }, {capture: true});
-})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
-</script><script data-bard-client-injected="true">(function() {
-  const originalConsoleLog = console.log;
-  const originalConsoleError = console.error;
-
-    /**
-   * Normalizes an error event or a promise rejection reason into a structured error object.
-   * @param {*} errorEventOrReason The error object or reason.
-   * @return {object} Structured error data { message, name, stack }.
-   */
-  function getErrorObject(errorEventOrReason) {
-    if (errorEventOrReason instanceof Error) {
-      return {
-        message: errorEventOrReason.message,
-        name: errorEventOrReason.name,
-        stack: errorEventOrReason.stack,
-      };
-    }
-    // Fallback for non-Error objects.
-    try {
-      return {
-        message: JSON.stringify(errorEventOrReason),
-        name: 'UnknownErrorType',
-        stack: null,
-      };
-    } catch (e) {
-      return {
-        message: String(errorEventOrReason),
-        name: 'UnknownErrorTypeNonStringifiable',
-        stack: null,
-      };
-    }
-  }
-
-  /**
-   * Converts an array of arguments (from log/error) into a single string.
-   * Handles Error objects specially to include their message and stack.
-   * @param {Array<*>} args - Arguments passed to console methods.
-   * @return {string} A string representation of the arguments.
-   */
-  function stringifyArgs(args) {
-    return args
-      .map((arg) => {
-        if (arg instanceof Error) {
-          const {message, stack} = arg;
-          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
-        }
-        if (typeof arg === 'object' && arg !== null) {
-          try {
-            return JSON.stringify(arg);
-          } catch (error) {
-            return '[Circular Object]';
-          }
-        } else {
-          return String(arg);
-        }
-      })
-      .join(' ');
-  }
-
-  console.log = function(...args) {
-    const logString = stringifyArgs(args);
-    window.parent.postMessage({ type: 'log', message: logString }, '*');
-    originalConsoleLog.apply(console, args);
-  };
-
-  console.error = function(...args) {
-    let errorData;
-    if (args.length > 0 && args[0] instanceof Error) {
-      const err = args[0];
-      // If the first arg is an Error, capture its details.
-      errorData = {
-        type: 'error',
-        source: 'CONSOLE_ERROR',
-        ...getErrorObject(err),
-        rawArgsString: stringifyArgs(args.slice(1)),
-        timestamp: new Date().toISOString(),
-      };
-    } else {
-      // If not an Error object, treat all args as a general error message.
-      errorData = {
-        type: 'error',
-        source: 'CONSOLE_ERROR',
-        message: stringifyArgs(args),
-        name: 'ConsoleLoggedError',
-        stack: null,
-        timestamp: new Date().toISOString(),
-      };
-    }
-    window.parent.postMessage(errorData, '*');
-    originalConsoleError.apply(console, args);
-  };
-
-  // Listen for global unhandled synchronous errors.
-  window.addEventListener('error', function(event) {
-    const errorDetails = event.error ? getErrorObject(event.error) : {
-      message: event.message,
-      name: 'GlobalError',
-      stack: null,
-      filename: event.filename,
-      lineno: event.lineno,
-      colno: event.colno,
-    };
-
-    window.parent.postMessage({
-      type: 'error',
-      source: 'global',
-      ...errorDetails,
-      message: errorDetails.message || event.message,
-      timestamp: new Date().toISOString(),
-    }, '*');
-  });
-
-  // Listen for unhandled promise rejections (asynchronous errors).
-  window.addEventListener('unhandledrejection', function(event) {
-    const errorDetails = getErrorObject(event.reason);
-
-    window.parent.postMessage({
-      type: 'error',
-      source: 'unhandledrejection',
-      ...errorDetails,
-      message: errorDetails.message || 'Unhandled Promise Rejection',
-      timestamp: new Date().toISOString(),
-    }, '*');
-  });
-
-})();</script>
+<html lang="tr" class="h-full">
+<head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="yaparim-version" content="2.0.0">
-    <title>Yaparım! v2.0 | İş Takibi, Rutinler &amp; Yapışkan Notlar</title>
+    <title>Yaparım! v2.0 | İş Takibi, Rutinler & Yapışkan Notlar</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- Phosphor Icons -->
-    <script src="https://unpkg.com/@phosphor-icons/web" crossorigin="anonymous"></script><link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/regular/style.css"><link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/thin/style.css"><link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/light/style.css"><link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/bold/style.css"><link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/fill/style.css"><link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/duotone/style.css">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
     
     <script>
         tailwind.config = {
@@ -919,7 +105,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             animation: bell-ring 1s ease-in-out infinite;
         }
     </style>
-<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:Inter, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0px}.inset-y-0{top:0px;bottom:0px}.-right-1{right:-0.25rem}.-top-1{top:-0.25rem}.bottom-4{bottom:1rem}.left-1\/2{left:50%}.left-3\.5{left:0.875rem}.right-0{right:0px}.right-1\.5{right:0.375rem}.right-2\.5{right:0.625rem}.right-4{right:1rem}.top-1\.5{top:0.375rem}.top-1\/2{top:50%}.top-16{top:4rem}.z-20{z-index:20}.z-40{z-index:40}.z-50{z-index:50}.z-\[55\]{z-index:55}.z-\[56\]{z-index:56}.z-\[60\]{z-index:60}.mx-auto{margin-left:auto;margin-right:auto}.my-auto{margin-top:auto;margin-bottom:auto}.mb-1{margin-bottom:0.25rem}.mb-1\.5{margin-bottom:0.375rem}.mb-2\.5{margin-bottom:0.625rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.ml-0\.5{margin-left:0.125rem}.ml-1{margin-left:0.25rem}.ml-2{margin-left:0.5rem}.ml-auto{margin-left:auto}.mr-1{margin-right:0.25rem}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.mt-2\.5{margin-top:0.625rem}.mb-2{margin-bottom:0.5rem}.mt-2{margin-top:0.5rem}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-10{height:2.5rem}.h-11{height:2.75rem}.h-12{height:3rem}.h-2{height:0.5rem}.h-3{height:0.75rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-7{height:1.75rem}.h-8{height:2rem}.h-full{height:100%}.h-1\.5{height:0.375rem}.h-3\.5{height:0.875rem}.h-6{height:1.5rem}.max-h-72{max-height:18rem}.max-h-80{max-height:20rem}.max-h-\[82vh\]{max-height:82vh}.max-h-\[85vh\]{max-height:85vh}.max-h-full{max-height:100%}.min-h-\[230px\]{min-height:230px}.w-10{width:2.5rem}.w-11{width:2.75rem}.w-12{width:3rem}.w-2{width:0.5rem}.w-3{width:0.75rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-7{width:1.75rem}.w-8{width:2rem}.w-80{width:20rem}.w-full{width:100%}.w-1\.5{width:0.375rem}.w-3\.5{width:0.875rem}.w-6{width:1.5rem}.min-w-0{min-width:0px}.min-w-\[160px\]{min-width:160px}.min-w-\[20px\]{min-width:20px}.min-w-\[300px\]{min-width:300px}.max-w-2xl{max-width:42rem}.max-w-\[1440px\]{max-width:1440px}.max-w-\[1640px\]{max-width:1640px}.max-w-\[1680px\]{max-width:1680px}.max-w-full{max-width:100%}.max-w-sm{max-width:24rem}.max-w-xl{max-width:36rem}.max-w-\[115px\]{max-width:115px}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.-translate-y-1\/2{--tw-translate-y:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.translate-y-2{--tw-translate-y:0.5rem;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.-rotate-3{--tw-rotate:-3deg;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.transform{transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;user-select:none}.resize-none{resize:none}.resize-y{resize:vertical}.appearance-none{-webkit-appearance:none;appearance:none}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.items-stretch{align-items:stretch}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-3\.5{gap:0.875rem}.gap-4{gap:1rem}.gap-5{gap:1.25rem}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-3\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.875rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.875rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.space-y-6 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem * var(--tw-space-y-reverse))}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.divide-y > :not([hidden]) ~ :not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px * calc(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px * var(--tw-divide-y-reverse))}.divide-slate-100 > :not([hidden]) ~ :not([hidden]){--tw-divide-opacity:1;border-color:rgb(241 245 249 / var(--tw-divide-opacity, 1))}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.overflow-y-hidden{overflow-y:hidden}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.whitespace-pre-line{white-space:pre-line}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-xl{border-radius:0.75rem}.rounded-b-2xl{border-bottom-right-radius:1rem;border-bottom-left-radius:1rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-b-2{border-bottom-width:2px}.border-l{border-left-width:1px}.border-t{border-top-width:1px}.border-amber-200{--tw-border-opacity:1;border-color:rgb(253 230 138 / var(--tw-border-opacity, 1))}.border-amber-200\/80{border-color:rgb(253 230 138 / 0.8)}.border-amber-400{--tw-border-opacity:1;border-color:rgb(251 191 36 / var(--tw-border-opacity, 1))}.border-emerald-200{--tw-border-opacity:1;border-color:rgb(167 243 208 / var(--tw-border-opacity, 1))}.border-emerald-200\/80{border-color:rgb(167 243 208 / 0.8)}.border-emerald-300{--tw-border-opacity:1;border-color:rgb(110 231 183 / var(--tw-border-opacity, 1))}.border-emerald-400{--tw-border-opacity:1;border-color:rgb(52 211 153 / var(--tw-border-opacity, 1))}.border-orange-200{--tw-border-opacity:1;border-color:rgb(254 215 170 / var(--tw-border-opacity, 1))}.border-orange-400{--tw-border-opacity:1;border-color:rgb(251 146 60 / var(--tw-border-opacity, 1))}.border-rose-200{--tw-border-opacity:1;border-color:rgb(254 205 211 / var(--tw-border-opacity, 1))}.border-rose-400{--tw-border-opacity:1;border-color:rgb(251 113 133 / var(--tw-border-opacity, 1))}.border-sky-200{--tw-border-opacity:1;border-color:rgb(186 230 253 / var(--tw-border-opacity, 1))}.border-sky-400{--tw-border-opacity:1;border-color:rgb(56 189 248 / var(--tw-border-opacity, 1))}.border-slate-100{--tw-border-opacity:1;border-color:rgb(241 245 249 / var(--tw-border-opacity, 1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-slate-200\/60{border-color:rgb(226 232 240 / 0.6)}.border-slate-200\/70{border-color:rgb(226 232 240 / 0.7)}.border-slate-200\/80{border-color:rgb(226 232 240 / 0.8)}.border-slate-200\/90{border-color:rgb(226 232 240 / 0.9)}.border-transparent{border-color:transparent}.border-violet-200{--tw-border-opacity:1;border-color:rgb(221 214 254 / var(--tw-border-opacity, 1))}.border-violet-400{--tw-border-opacity:1;border-color:rgb(167 139 250 / var(--tw-border-opacity, 1))}.border-amber-200\/90{border-color:rgb(253 230 138 / 0.9)}.border-amber-300\/90{border-color:rgb(252 211 77 / 0.9)}.border-black\/15{border-color:rgb(0 0 0 / 0.15)}.border-emerald-200\/70{border-color:rgb(167 243 208 / 0.7)}.border-emerald-600{--tw-border-opacity:1;border-color:rgb(5 150 105 / var(--tw-border-opacity, 1))}.border-purple-200\/90{border-color:rgb(233 213 255 / 0.9)}.border-rose-200\/70{border-color:rgb(254 205 211 / 0.7)}.border-rose-200\/80{border-color:rgb(254 205 211 / 0.8)}.border-rose-200\/90{border-color:rgb(254 205 211 / 0.9)}.border-rose-300\/90{border-color:rgb(253 164 175 / 0.9)}.border-sky-200\/80{border-color:rgb(186 230 253 / 0.8)}.border-slate-700\/50{border-color:rgb(51 65 85 / 0.5)}.bg-amber-100{--tw-bg-opacity:1;background-color:rgb(254 243 199 / var(--tw-bg-opacity, 1))}.bg-amber-100\/80{background-color:rgb(254 243 199 / 0.8)}.bg-amber-200{--tw-bg-opacity:1;background-color:rgb(253 230 138 / var(--tw-bg-opacity, 1))}.bg-amber-300{--tw-bg-opacity:1;background-color:rgb(252 211 77 / var(--tw-bg-opacity, 1))}.bg-amber-400{--tw-bg-opacity:1;background-color:rgb(251 191 36 / var(--tw-bg-opacity, 1))}.bg-amber-400\/20{background-color:rgb(251 191 36 / 0.2)}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235 / var(--tw-bg-opacity, 1))}.bg-amber-50\/60{background-color:rgb(255 251 235 / 0.6)}.bg-amber-500{--tw-bg-opacity:1;background-color:rgb(245 158 11 / var(--tw-bg-opacity, 1))}.bg-brand-50{--tw-bg-opacity:1;background-color:rgb(238 242 255 / var(--tw-bg-opacity, 1))}.bg-brand-600{--tw-bg-opacity:1;background-color:rgb(79 70 229 / var(--tw-bg-opacity, 1))}.bg-emerald-100{--tw-bg-opacity:1;background-color:rgb(209 250 229 / var(--tw-bg-opacity, 1))}.bg-emerald-100\/80{background-color:rgb(209 250 229 / 0.8)}.bg-emerald-200{--tw-bg-opacity:1;background-color:rgb(167 243 208 / var(--tw-bg-opacity, 1))}.bg-emerald-300{--tw-bg-opacity:1;background-color:rgb(110 231 183 / var(--tw-bg-opacity, 1))}.bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245 / var(--tw-bg-opacity, 1))}.bg-emerald-50\/40{background-color:rgb(236 253 245 / 0.4)}.bg-emerald-50\/50{background-color:rgb(236 253 245 / 0.5)}.bg-emerald-500{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}.bg-indigo-50{--tw-bg-opacity:1;background-color:rgb(238 242 255 / var(--tw-bg-opacity, 1))}.bg-orange-100\/80{background-color:rgb(255 237 213 / 0.8)}.bg-orange-200{--tw-bg-opacity:1;background-color:rgb(254 215 170 / var(--tw-bg-opacity, 1))}.bg-orange-300{--tw-bg-opacity:1;background-color:rgb(253 186 116 / var(--tw-bg-opacity, 1))}.bg-rose-100{--tw-bg-opacity:1;background-color:rgb(255 228 230 / var(--tw-bg-opacity, 1))}.bg-rose-100\/80{background-color:rgb(255 228 230 / 0.8)}.bg-rose-200{--tw-bg-opacity:1;background-color:rgb(254 205 211 / var(--tw-bg-opacity, 1))}.bg-rose-300{--tw-bg-opacity:1;background-color:rgb(253 164 175 / var(--tw-bg-opacity, 1))}.bg-rose-50{--tw-bg-opacity:1;background-color:rgb(255 241 242 / var(--tw-bg-opacity, 1))}.bg-rose-500{--tw-bg-opacity:1;background-color:rgb(244 63 94 / var(--tw-bg-opacity, 1))}.bg-rose-600{--tw-bg-opacity:1;background-color:rgb(225 29 72 / var(--tw-bg-opacity, 1))}.bg-sky-100\/80{background-color:rgb(224 242 254 / 0.8)}.bg-sky-200{--tw-bg-opacity:1;background-color:rgb(186 230 253 / var(--tw-bg-opacity, 1))}.bg-sky-300{--tw-bg-opacity:1;background-color:rgb(125 211 252 / var(--tw-bg-opacity, 1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.bg-slate-200\/30{background-color:rgb(226 232 240 / 0.3)}.bg-slate-200\/55{background-color:rgb(226 232 240 / 0.55)}.bg-slate-200\/80{background-color:rgb(226 232 240 / 0.8)}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.bg-slate-50\/50{background-color:rgb(248 250 252 / 0.5)}.bg-slate-50\/60{background-color:rgb(248 250 252 / 0.6)}.bg-slate-50\/70{background-color:rgb(248 250 252 / 0.7)}.bg-slate-500{--tw-bg-opacity:1;background-color:rgb(100 116 139 / var(--tw-bg-opacity, 1))}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-slate-900\/60{background-color:rgb(15 23 42 / 0.6)}.bg-slate-900\/65{background-color:rgb(15 23 42 / 0.65)}.bg-transparent{background-color:transparent}.bg-violet-100\/80{background-color:rgb(237 233 254 / 0.8)}.bg-violet-200{--tw-bg-opacity:1;background-color:rgb(221 214 254 / var(--tw-bg-opacity, 1))}.bg-violet-300{--tw-bg-opacity:1;background-color:rgb(196 181 253 / var(--tw-bg-opacity, 1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-white\/80{background-color:rgb(255 255 255 / 0.8)}.bg-white\/90{background-color:rgb(255 255 255 / 0.9)}.bg-white\/95{background-color:rgb(255 255 255 / 0.95)}.bg-purple-50{--tw-bg-opacity:1;background-color:rgb(250 245 255 / var(--tw-bg-opacity, 1))}.bg-purple-600{--tw-bg-opacity:1;background-color:rgb(147 51 234 / var(--tw-bg-opacity, 1))}.bg-sky-50{--tw-bg-opacity:1;background-color:rgb(240 249 255 / var(--tw-bg-opacity, 1))}.bg-sky-500{--tw-bg-opacity:1;background-color:rgb(14 165 233 / var(--tw-bg-opacity, 1))}.bg-white\/75{background-color:rgb(255 255 255 / 0.75)}.bg-slate-900\/95{background-color:rgb(15 23 42 / 0.95)}.bg-gradient-to-br{background-image:linear-gradient(to bottom right, var(--tw-gradient-stops))}.bg-gradient-to-tr{background-image:linear-gradient(to top right, var(--tw-gradient-stops))}.from-amber-500{--tw-gradient-from:#f59e0b var(--tw-gradient-from-position);--tw-gradient-to:rgb(245 158 11 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-brand-50{--tw-gradient-from:#eef2ff var(--tw-gradient-from-position);--tw-gradient-to:rgb(238 242 255 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.via-amber-400{--tw-gradient-to:rgb(251 191 36 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #fbbf24 var(--tw-gradient-via-position), var(--tw-gradient-to)}.via-indigo-50\/60{--tw-gradient-to:rgb(238 242 255 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), rgb(238 242 255 / 0.6) var(--tw-gradient-via-position), var(--tw-gradient-to)}.to-white{--tw-gradient-to:#fff var(--tw-gradient-to-position)}.to-yellow-300{--tw-gradient-to:#fde047 var(--tw-gradient-to-position)}.p-1{padding:0.25rem}.p-1\.5{padding:0.375rem}.p-2{padding:0.5rem}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.px-1{padding-left:0.25rem;padding-right:0.25rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-4{padding-top:1rem;padding-bottom:1rem}.pb-1{padding-bottom:0.25rem}.pb-12{padding-bottom:3rem}.pl-2{padding-left:0.5rem}.pl-3{padding-left:0.75rem}.pl-9{padding-left:2.25rem}.pr-1{padding-right:0.25rem}.pr-7{padding-right:1.75rem}.pr-8{padding-right:2rem}.pt-1{padding-top:0.25rem}.pt-2{padding-top:0.5rem}.pt-2\.5{padding-top:0.625rem}.pb-2{padding-bottom:0.5rem}.pt-3{padding-top:0.75rem}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.font-sans{font-family:Inter, sans-serif}.text-2xl{font-size:1.5rem;line-height:2rem}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-normal{font-weight:400}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-relaxed{line-height:1.625}.leading-snug{line-height:1.375}.tracking-tight{letter-spacing:-0.025em}.tracking-wide{letter-spacing:0.025em}.tracking-wider{letter-spacing:0.05em}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36 / var(--tw-text-opacity, 1))}.text-amber-500{--tw-text-opacity:1;color:rgb(245 158 11 / var(--tw-text-opacity, 1))}.text-amber-600{--tw-text-opacity:1;color:rgb(217 119 6 / var(--tw-text-opacity, 1))}.text-amber-700{--tw-text-opacity:1;color:rgb(180 83 9 / var(--tw-text-opacity, 1))}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14 / var(--tw-text-opacity, 1))}.text-amber-900{--tw-text-opacity:1;color:rgb(120 53 15 / var(--tw-text-opacity, 1))}.text-brand-500{--tw-text-opacity:1;color:rgb(99 102 241 / var(--tw-text-opacity, 1))}.text-brand-600{--tw-text-opacity:1;color:rgb(79 70 229 / var(--tw-text-opacity, 1))}.text-brand-700{--tw-text-opacity:1;color:rgb(67 56 202 / var(--tw-text-opacity, 1))}.text-emerald-500{--tw-text-opacity:1;color:rgb(16 185 129 / var(--tw-text-opacity, 1))}.text-emerald-600{--tw-text-opacity:1;color:rgb(5 150 105 / var(--tw-text-opacity, 1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87 / var(--tw-text-opacity, 1))}.text-emerald-800{--tw-text-opacity:1;color:rgb(6 95 70 / var(--tw-text-opacity, 1))}.text-emerald-900{--tw-text-opacity:1;color:rgb(6 78 59 / var(--tw-text-opacity, 1))}.text-indigo-600{--tw-text-opacity:1;color:rgb(79 70 229 / var(--tw-text-opacity, 1))}.text-orange-900{--tw-text-opacity:1;color:rgb(124 45 18 / var(--tw-text-opacity, 1))}.text-rose-600{--tw-text-opacity:1;color:rgb(225 29 72 / var(--tw-text-opacity, 1))}.text-rose-900{--tw-text-opacity:1;color:rgb(136 19 55 / var(--tw-text-opacity, 1))}.text-sky-900{--tw-text-opacity:1;color:rgb(12 74 110 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-slate-950{--tw-text-opacity:1;color:rgb(2 6 23 / var(--tw-text-opacity, 1))}.text-violet-900{--tw-text-opacity:1;color:rgb(76 29 149 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-amber-950{--tw-text-opacity:1;color:rgb(69 26 3 / var(--tw-text-opacity, 1))}.text-purple-700{--tw-text-opacity:1;color:rgb(126 34 206 / var(--tw-text-opacity, 1))}.text-rose-500{--tw-text-opacity:1;color:rgb(244 63 94 / var(--tw-text-opacity, 1))}.text-rose-700{--tw-text-opacity:1;color:rgb(190 18 60 / var(--tw-text-opacity, 1))}.text-rose-950{--tw-text-opacity:1;color:rgb(76 5 25 / var(--tw-text-opacity, 1))}.text-sky-700{--tw-text-opacity:1;color:rgb(3 105 161 / var(--tw-text-opacity, 1))}.line-through{-webkit-text-decoration-line:line-through;text-decoration-line:line-through}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.placeholder-slate-400::placeholder{--tw-placeholder-opacity:1;color:rgb(148 163 184 / var(--tw-placeholder-opacity, 1))}.placeholder-amber-700\/45::placeholder{color:rgb(180 83 9 / 0.45)}.placeholder-rose-700\/45::placeholder{color:rgb(190 18 60 / 0.45)}.opacity-0{opacity:0}.opacity-70{opacity:0.7}.opacity-90{opacity:0.9}.opacity-95{opacity:0.95}.shadow{--tw-shadow:0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color), 0 1px 2px -1px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-amber-500\/25{--tw-shadow-color:rgb(245 158 11 / 0.25);--tw-shadow:var(--tw-shadow-colored)}.shadow-brand-500\/20{--tw-shadow-color:rgb(99 102 241 / 0.2);--tw-shadow:var(--tw-shadow-colored)}.shadow-brand-500\/25{--tw-shadow-color:rgb(99 102 241 / 0.25);--tw-shadow:var(--tw-shadow-colored)}.shadow-emerald-500\/20{--tw-shadow-color:rgb(16 185 129 / 0.2);--tw-shadow:var(--tw-shadow-colored)}.shadow-rose-500\/25{--tw-shadow-color:rgb(244 63 94 / 0.25);--tw-shadow:var(--tw-shadow-colored)}.ring-2{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.ring-4{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(4px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.ring-amber-500\/20{--tw-ring-color:rgb(245 158 11 / 0.2)}.ring-emerald-500\/20{--tw-ring-color:rgb(16 185 129 / 0.2)}.ring-slate-500\/15{--tw-ring-color:rgb(100 116 139 / 0.15)}.ring-slate-700{--tw-ring-opacity:1;--tw-ring-color:rgb(51 65 85 / var(--tw-ring-opacity, 1))}.ring-offset-1{--tw-ring-offset-width:1px}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-xl{--tw-backdrop-blur:blur(24px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-colors{transition-property:color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-opacity{transition-property:opacity;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-200{transition-duration:200ms}.duration-300{transition-duration:300ms}.selection\:bg-brand-500 *::selection{--tw-bg-opacity:1;background-color:rgb(99 102 241 / var(--tw-bg-opacity, 1))}.selection\:text-white *::selection{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.selection\:bg-brand-500::selection{--tw-bg-opacity:1;background-color:rgb(99 102 241 / var(--tw-bg-opacity, 1))}.selection\:text-white::selection{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.focus-within\:border-amber-500:focus-within{--tw-border-opacity:1;border-color:rgb(245 158 11 / var(--tw-border-opacity, 1))}.focus-within\:border-brand-500:focus-within{--tw-border-opacity:1;border-color:rgb(99 102 241 / var(--tw-border-opacity, 1))}.focus-within\:border-emerald-500:focus-within{--tw-border-opacity:1;border-color:rgb(16 185 129 / var(--tw-border-opacity, 1))}.focus-within\:bg-white:focus-within{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.hover\:rotate-0:hover{--tw-rotate:0deg;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.hover\:scale-110:hover{--tw-scale-x:1.1;--tw-scale-y:1.1;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.hover\:scale-125:hover{--tw-scale-x:1.25;--tw-scale-y:1.25;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.hover\:border-slate-200:hover{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.hover\:border-slate-300:hover{--tw-border-opacity:1;border-color:rgb(203 213 225 / var(--tw-border-opacity, 1))}.hover\:border-emerald-400:hover{--tw-border-opacity:1;border-color:rgb(52 211 153 / var(--tw-border-opacity, 1))}.hover\:bg-amber-100:hover{--tw-bg-opacity:1;background-color:rgb(254 243 199 / var(--tw-bg-opacity, 1))}.hover\:bg-amber-200\/70:hover{background-color:rgb(253 230 138 / 0.7)}.hover\:bg-amber-500:hover{--tw-bg-opacity:1;background-color:rgb(245 158 11 / var(--tw-bg-opacity, 1))}.hover\:bg-amber-600:hover{--tw-bg-opacity:1;background-color:rgb(217 119 6 / var(--tw-bg-opacity, 1))}.hover\:bg-brand-100:hover{--tw-bg-opacity:1;background-color:rgb(224 231 255 / var(--tw-bg-opacity, 1))}.hover\:bg-brand-50:hover{--tw-bg-opacity:1;background-color:rgb(238 242 255 / var(--tw-bg-opacity, 1))}.hover\:bg-brand-700:hover{--tw-bg-opacity:1;background-color:rgb(67 56 202 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-200\/70:hover{background-color:rgb(167 243 208 / 0.7)}.hover\:bg-emerald-700:hover{--tw-bg-opacity:1;background-color:rgb(4 120 87 / var(--tw-bg-opacity, 1))}.hover\:bg-orange-200\/70:hover{background-color:rgb(254 215 170 / 0.7)}.hover\:bg-rose-100:hover{--tw-bg-opacity:1;background-color:rgb(255 228 230 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-200\/70:hover{background-color:rgb(254 205 211 / 0.7)}.hover\:bg-rose-700:hover{--tw-bg-opacity:1;background-color:rgb(190 18 60 / var(--tw-bg-opacity, 1))}.hover\:bg-sky-200\/70:hover{background-color:rgb(186 230 253 / 0.7)}.hover\:bg-slate-100:hover{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-200:hover{--tw-bg-opacity:1;background-color:rgb(226 232 240 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-50:hover{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.hover\:bg-violet-200\/70:hover{background-color:rgb(221 214 254 / 0.7)}.hover\:bg-white:hover{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.hover\:bg-amber-200\/80:hover{background-color:rgb(253 230 138 / 0.8)}.hover\:bg-emerald-100:hover{--tw-bg-opacity:1;background-color:rgb(209 250 229 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-200\/80:hover{background-color:rgb(254 205 211 / 0.8)}.hover\:bg-rose-600:hover{--tw-bg-opacity:1;background-color:rgb(225 29 72 / var(--tw-bg-opacity, 1))}.hover\:text-brand-600:hover{--tw-text-opacity:1;color:rgb(79 70 229 / var(--tw-text-opacity, 1))}.hover\:text-slate-600:hover{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.hover\:text-slate-700:hover{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.hover\:text-slate-900:hover{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.hover\:text-rose-600:hover{--tw-text-opacity:1;color:rgb(225 29 72 / var(--tw-text-opacity, 1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.hover\:underline:hover{-webkit-text-decoration-line:underline;text-decoration-line:underline}.hover\:opacity-100:hover{opacity:1}.hover\:shadow-md:hover{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.focus\:border-amber-400:focus{--tw-border-opacity:1;border-color:rgb(251 191 36 / var(--tw-border-opacity, 1))}.focus\:border-brand-500:focus{--tw-border-opacity:1;border-color:rgb(99 102 241 / var(--tw-border-opacity, 1))}.focus\:bg-white:focus{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus\:ring-brand-500:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(99 102 241 / var(--tw-ring-opacity, 1))}.focus\:ring-brand-500\/20:focus{--tw-ring-color:rgb(99 102 241 / 0.2)}.active\:scale-\[0\.99\]:active{--tw-scale-x:0.99;--tw-scale-y:0.99;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.dark\:inline:is(.dark *){display:inline}.dark\:hidden:is(.dark *){display:none}.dark\:divide-slate-800:is(.dark *) > :not([hidden]) ~ :not([hidden]){--tw-divide-opacity:1;border-color:rgb(30 41 59 / var(--tw-divide-opacity, 1))}.dark\:border-amber-500\/30:is(.dark *){border-color:rgb(245 158 11 / 0.3)}.dark\:border-brand-500\/30:is(.dark *){border-color:rgb(99 102 241 / 0.3)}.dark\:border-emerald-500\/40:is(.dark *){border-color:rgb(16 185 129 / 0.4)}.dark\:border-emerald-800\/50:is(.dark *){border-color:rgb(6 95 70 / 0.5)}.dark\:border-slate-700:is(.dark *){--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.dark\:border-slate-700\/60:is(.dark *){border-color:rgb(51 65 85 / 0.6)}.dark\:border-slate-700\/70:is(.dark *){border-color:rgb(51 65 85 / 0.7)}.dark\:border-slate-800:is(.dark *){--tw-border-opacity:1;border-color:rgb(30 41 59 / var(--tw-border-opacity, 1))}.dark\:border-slate-800\/70:is(.dark *){border-color:rgb(30 41 59 / 0.7)}.dark\:border-slate-800\/90:is(.dark *){border-color:rgb(30 41 59 / 0.9)}.dark\:border-amber-700\/60:is(.dark *){border-color:rgb(180 83 9 / 0.6)}.dark\:border-amber-800\/60:is(.dark *){border-color:rgb(146 64 14 / 0.6)}.dark\:border-emerald-500\/30:is(.dark *){border-color:rgb(16 185 129 / 0.3)}.dark\:border-purple-500\/30:is(.dark *){border-color:rgb(168 85 247 / 0.3)}.dark\:border-rose-500\/30:is(.dark *){border-color:rgb(244 63 94 / 0.3)}.dark\:border-rose-700\/60:is(.dark *){border-color:rgb(190 18 60 / 0.6)}.dark\:border-rose-800\/60:is(.dark *){border-color:rgb(159 18 57 / 0.6)}.dark\:border-sky-500\/30:is(.dark *){border-color:rgb(14 165 233 / 0.3)}.dark\:border-slate-700\/80:is(.dark *){border-color:rgb(51 65 85 / 0.8)}.dark\:border-slate-200:is(.dark *){--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.dark\:bg-amber-500\/15:is(.dark *){background-color:rgb(245 158 11 / 0.15)}.dark\:bg-amber-500\/20:is(.dark *){background-color:rgb(245 158 11 / 0.2)}.dark\:bg-brand-500\/15:is(.dark *){background-color:rgb(99 102 241 / 0.15)}.dark\:bg-brand-500\/20:is(.dark *){background-color:rgb(99 102 241 / 0.2)}.dark\:bg-emerald-500\/15:is(.dark *){background-color:rgb(16 185 129 / 0.15)}.dark\:bg-emerald-500\/20:is(.dark *){background-color:rgb(16 185 129 / 0.2)}.dark\:bg-emerald-950\/15:is(.dark *){background-color:rgb(2 44 34 / 0.15)}.dark\:bg-emerald-950\/20:is(.dark *){background-color:rgb(2 44 34 / 0.2)}.dark\:bg-indigo-500\/15:is(.dark *){background-color:rgb(99 102 241 / 0.15)}.dark\:bg-rose-500\/10:is(.dark *){background-color:rgb(244 63 94 / 0.1)}.dark\:bg-rose-500\/20:is(.dark *){background-color:rgb(244 63 94 / 0.2)}.dark\:bg-slate-700:is(.dark *){--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.dark\:bg-slate-800:is(.dark *){--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.dark\:bg-slate-800\/30:is(.dark *){background-color:rgb(30 41 59 / 0.3)}.dark\:bg-slate-800\/50:is(.dark *){background-color:rgb(30 41 59 / 0.5)}.dark\:bg-slate-800\/70:is(.dark *){background-color:rgb(30 41 59 / 0.7)}.dark\:bg-slate-800\/80:is(.dark *){background-color:rgb(30 41 59 / 0.8)}.dark\:bg-slate-800\/90:is(.dark *){background-color:rgb(30 41 59 / 0.9)}.dark\:bg-slate-900:is(.dark *){--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.dark\:bg-slate-900\/40:is(.dark *){background-color:rgb(15 23 42 / 0.4)}.dark\:bg-slate-900\/60:is(.dark *){background-color:rgb(15 23 42 / 0.6)}.dark\:bg-slate-900\/90:is(.dark *){background-color:rgb(15 23 42 / 0.9)}.dark\:bg-slate-900\/95:is(.dark *){background-color:rgb(15 23 42 / 0.95)}.dark\:bg-slate-950:is(.dark *){--tw-bg-opacity:1;background-color:rgb(2 6 23 / var(--tw-bg-opacity, 1))}.dark\:bg-white:is(.dark *){--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.dark\:bg-amber-950\/65:is(.dark *){background-color:rgb(69 26 3 / 0.65)}.dark\:bg-emerald-500\/10:is(.dark *){background-color:rgb(16 185 129 / 0.1)}.dark\:bg-purple-500\/15:is(.dark *){background-color:rgb(168 85 247 / 0.15)}.dark\:bg-rose-500\/15:is(.dark *){background-color:rgb(244 63 94 / 0.15)}.dark\:bg-rose-950\/65:is(.dark *){background-color:rgb(76 5 25 / 0.65)}.dark\:bg-sky-500\/15:is(.dark *){background-color:rgb(14 165 233 / 0.15)}.dark\:bg-slate-700\/70:is(.dark *){background-color:rgb(51 65 85 / 0.7)}.dark\:bg-slate-800\/95:is(.dark *){background-color:rgb(30 41 59 / 0.95)}.dark\:bg-white\/95:is(.dark *){background-color:rgb(255 255 255 / 0.95)}.dark\:via-slate-900:is(.dark *){--tw-gradient-to:rgb(15 23 42 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #0f172a var(--tw-gradient-via-position), var(--tw-gradient-to)}.dark\:to-slate-900:is(.dark *){--tw-gradient-to:#0f172a var(--tw-gradient-to-position)}.dark\:text-amber-300:is(.dark *){--tw-text-opacity:1;color:rgb(252 211 77 / var(--tw-text-opacity, 1))}.dark\:text-amber-400:is(.dark *){--tw-text-opacity:1;color:rgb(251 191 36 / var(--tw-text-opacity, 1))}.dark\:text-emerald-200:is(.dark *){--tw-text-opacity:1;color:rgb(167 243 208 / var(--tw-text-opacity, 1))}.dark\:text-emerald-300:is(.dark *){--tw-text-opacity:1;color:rgb(110 231 183 / var(--tw-text-opacity, 1))}.dark\:text-emerald-300\/90:is(.dark *){color:rgb(110 231 183 / 0.9)}.dark\:text-emerald-400:is(.dark *){--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.dark\:text-indigo-400:is(.dark *){--tw-text-opacity:1;color:rgb(129 140 248 / var(--tw-text-opacity, 1))}.dark\:text-rose-400:is(.dark *){--tw-text-opacity:1;color:rgb(251 113 133 / var(--tw-text-opacity, 1))}.dark\:text-slate-100:is(.dark *){--tw-text-opacity:1;color:rgb(241 245 249 / var(--tw-text-opacity, 1))}.dark\:text-slate-200:is(.dark *){--tw-text-opacity:1;color:rgb(226 232 240 / var(--tw-text-opacity, 1))}.dark\:text-slate-300:is(.dark *){--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.dark\:text-slate-400:is(.dark *){--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.dark\:text-slate-500:is(.dark *){--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.dark\:text-slate-900:is(.dark *){--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.dark\:text-white:is(.dark *){--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.dark\:text-amber-100:is(.dark *){--tw-text-opacity:1;color:rgb(254 243 199 / var(--tw-text-opacity, 1))}.dark\:text-purple-300:is(.dark *){--tw-text-opacity:1;color:rgb(216 180 254 / var(--tw-text-opacity, 1))}.dark\:text-rose-100:is(.dark *){--tw-text-opacity:1;color:rgb(255 228 230 / var(--tw-text-opacity, 1))}.dark\:text-rose-300:is(.dark *){--tw-text-opacity:1;color:rgb(253 164 175 / var(--tw-text-opacity, 1))}.dark\:text-sky-300:is(.dark *){--tw-text-opacity:1;color:rgb(125 211 252 / var(--tw-text-opacity, 1))}.dark\:placeholder-amber-300\/40:is(.dark *)::placeholder{color:rgb(252 211 77 / 0.4)}.dark\:placeholder-rose-300\/40:is(.dark *)::placeholder{color:rgb(253 164 175 / 0.4)}.dark\:ring-white:is(.dark *){--tw-ring-opacity:1;--tw-ring-color:rgb(255 255 255 / var(--tw-ring-opacity, 1))}.dark\:focus-within\:bg-slate-800:focus-within:is(.dark *){--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.dark\:hover\:border-brand-500:hover:is(.dark *){--tw-border-opacity:1;border-color:rgb(99 102 241 / var(--tw-border-opacity, 1))}.dark\:hover\:border-slate-700:hover:is(.dark *){--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.dark\:hover\:bg-amber-500\/25:hover:is(.dark *){background-color:rgb(245 158 11 / 0.25)}.dark\:hover\:bg-brand-500\/10:hover:is(.dark *){background-color:rgb(99 102 241 / 0.1)}.dark\:hover\:bg-rose-500\/20:hover:is(.dark *){background-color:rgb(244 63 94 / 0.2)}.dark\:hover\:bg-slate-700:hover:is(.dark *){--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.dark\:hover\:bg-slate-800:hover:is(.dark *){--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.dark\:hover\:bg-amber-900\/60:hover:is(.dark *){background-color:rgb(120 53 15 / 0.6)}.dark\:hover\:bg-rose-600:hover:is(.dark *){--tw-bg-opacity:1;background-color:rgb(225 29 72 / var(--tw-bg-opacity, 1))}.dark\:hover\:bg-rose-900\/60:hover:is(.dark *){background-color:rgb(136 19 55 / 0.6)}.dark\:hover\:bg-slate-600:hover:is(.dark *){--tw-bg-opacity:1;background-color:rgb(71 85 105 / var(--tw-bg-opacity, 1))}.dark\:hover\:bg-slate-800\/70:hover:is(.dark *){background-color:rgb(30 41 59 / 0.7)}.dark\:hover\:bg-slate-900:hover:is(.dark *){--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.dark\:hover\:text-slate-200:hover:is(.dark *){--tw-text-opacity:1;color:rgb(226 232 240 / var(--tw-text-opacity, 1))}.dark\:hover\:text-white:hover:is(.dark *){--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.dark\:focus\:bg-slate-900:focus:is(.dark *){--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}@media (min-width: 640px){.sm\:right-8{right:2rem}.sm\:ml-0{margin-left:0px}.sm\:block{display:block}.sm\:w-52{width:13rem}.sm\:w-56{width:14rem}.sm\:w-96{width:24rem}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.sm\:grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}.sm\:flex-nowrap{flex-wrap:nowrap}.sm\:items-center{align-items:center}.sm\:gap-4{gap:1rem}.sm\:gap-5{gap:1.25rem}.sm\:gap-6{gap:1.5rem}.sm\:p-4{padding:1rem}.sm\:p-5{padding:1.25rem}.sm\:p-6{padding:1.5rem}.sm\:px-0{padding-left:0px;padding-right:0px}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}.sm\:opacity-0{opacity:0}.group:hover .sm\:group-hover\:opacity-100{opacity:1}}@media (min-width: 768px){.md\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.md\:flex-row{flex-direction:row}.md\:items-center{align-items:center}}@media (min-width: 1024px){.lg\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.lg\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.lg\:flex-row{flex-direction:row}.lg\:items-center{align-items:center}}@media (min-width: 1280px){.xl\:flex{display:flex}.xl\:hidden{display:none}.xl\:grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.xl\:flex-row{flex-direction:row}.xl\:items-center{align-items:center}.xl\:justify-between{justify-content:space-between}}@media (min-width: 1536px){.\32xl\:w-64{width:16rem}}</style></head>
+</head>
 <body class="h-full bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-sans antialiased selection:bg-brand-500 selection:text-white flex flex-col overflow-hidden transition-colors duration-200">
 
     <!-- ÜST BAR (HEADER) -->
@@ -939,7 +125,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                                 <h1 class="text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">
                                     Yaparım!
                                 </h1>
-                                <button onclick="openBridgeModal()" id="headerVersionBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-brand-50 text-brand-700 dark:bg-brand-500/20 dark:text-brand-300 border border-brand-200/80 dark:border-brand-500/30 hover:bg-brand-100 transition cursor-pointer" title="Sürüm &amp; Güncelleme Köprüsü Bilgisi">
+                                <button onclick="openBridgeModal()" id="headerVersionBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-brand-50 text-brand-700 dark:bg-brand-500/20 dark:text-brand-300 border border-brand-200/80 dark:border-brand-500/30 hover:bg-brand-100 transition cursor-pointer" title="Sürüm & Güncelleme Köprüsü Bilgisi">
                                     v2.0
                                 </button>
                             </div>
@@ -949,26 +135,38 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
                     <!-- Orta: Sekme Geçişleri (Görev Panosu / Tekrarlayan Görevler / Yapışkan Notlar) -->
                     <nav class="flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700/60 overflow-x-auto max-w-full">
-                        <button id="tabBtnBoard" onclick="switchMainView('board')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white dark:bg-slate-900 text-brand-600 dark:text-brand-400 shadow-sm transition shrink-0">
+                        <button 
+                            id="tabBtnBoard" 
+                            onclick="switchMainView('board')" 
+                            class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white dark:bg-slate-900 text-brand-600 dark:text-brand-400 shadow-sm transition shrink-0"
+                        >
                             <i class="ph-bold ph-kanban text-base"></i>
                             <span>Görev Panosu</span>
                         </button>
-                        <button id="tabBtnRoutines" onclick="switchMainView('routines')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition shrink-0">
+                        <button 
+                            id="tabBtnRoutines" 
+                            onclick="switchMainView('routines')" 
+                            class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition shrink-0"
+                        >
                             <i class="ph-bold ph-arrows-clockwise text-base text-emerald-500"></i>
                             <span>Tekrarlayan Görevler</span>
-                            <span id="routinesTabBadge" class="ml-0.5 px-1.5 py-0.2 rounded-full text-[11px] font-bold bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">3</span>
+                            <span id="routinesTabBadge" class="ml-0.5 px-1.5 py-0.2 rounded-full text-[11px] font-bold bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">0</span>
                         </button>
-                        <button id="tabBtnSticky" onclick="switchMainView('sticky')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition shrink-0">
+                        <button 
+                            id="tabBtnSticky" 
+                            onclick="switchMainView('sticky')" 
+                            class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition shrink-0"
+                        >
                             <i class="ph-fill ph-note text-base text-amber-500"></i>
                             <span>Yapışkan Notlar</span>
-                            <span id="stickyTabBadge" class="ml-0.5 px-1.5 py-0.2 rounded-full text-[11px] font-bold bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300">2</span>
+                            <span id="stickyTabBadge" class="ml-0.5 px-1.5 py-0.2 rounded-full text-[11px] font-bold bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300">0</span>
                         </button>
                     </nav>
                 </div>
 
                 <!-- Mobil Hızlı İkonlar -->
                 <div class="flex items-center gap-1.5 xl:hidden">
-                    <button onclick="openBridgeModal()" class="relative p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 transition" title="Köprü &amp; Güncelleme">
+                    <button onclick="openBridgeModal()" class="relative p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 transition" title="Köprü & Güncelleme">
                         <i class="ph-bold ph-cloud-arrow-down text-lg"></i>
                         <span id="mobileBridgeDot" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-500"></span>
                     </button>
@@ -977,7 +175,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                     </button>
                     <button id="mobileReminderBtn" onclick="toggleRemindersPopover()" class="relative p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
                         <i class="ph ph-bell text-lg"></i>
-                        <span id="mobileReminderBadge" class="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center shadow">1</span>
+                        <span id="mobileReminderBadge" class="hidden absolute -top-1 -right-1 w-5 h-5 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center shadow">0</span>
                     </button>
                     <button onclick="toggleTheme()" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition" title="Tema Değiştir">
                         <i class="ph ph-moon dark:hidden text-lg"></i>
@@ -991,7 +189,13 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                 <!-- Ortak Arama Kutusu -->
                 <div class="relative flex-1 min-w-[160px] sm:w-52 2xl:w-64">
                     <i class="ph ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-base"></i>
-                    <input type="text" id="searchInput" oninput="handleFilterChange()" placeholder="Görev, rutin veya not ara..." class="w-full pl-9 pr-8 py-2 bg-slate-100 dark:bg-slate-800/90 border border-transparent focus:border-brand-500 focus:bg-white dark:focus:bg-slate-900 rounded-xl text-xs sm:text-sm text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none transition">
+                    <input 
+                        type="text" 
+                        id="searchInput" 
+                        oninput="handleFilterChange()"
+                        placeholder="Görev, rutin veya not ara..." 
+                        class="w-full pl-9 pr-8 py-2 bg-slate-100 dark:bg-slate-800/90 border border-transparent focus:border-brand-500 focus:bg-white dark:focus:bg-slate-900 rounded-xl text-xs sm:text-sm text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none transition"
+                    >
                     <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
                         <i class="ph-fill ph-x-circle text-base"></i>
                     </button>
@@ -1000,7 +204,11 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                 <!-- Sadece Kanban Görünümünde Aktif Öncelik Filtresi -->
                 <div id="boardFiltersGroup" class="flex items-center gap-2">
                     <div class="relative">
-                        <select id="priorityFilter" onchange="handleFilterChange()" class="appearance-none pl-3 pr-7 py-2 bg-slate-100 dark:bg-slate-800/90 border border-transparent hover:border-slate-300 dark:hover:border-slate-700 focus:border-brand-500 rounded-xl text-xs sm:text-sm text-slate-700 dark:text-slate-200 focus:outline-none cursor-pointer transition">
+                        <select 
+                            id="priorityFilter" 
+                            onchange="handleFilterChange()"
+                            class="appearance-none pl-3 pr-7 py-2 bg-slate-100 dark:bg-slate-800/90 border border-transparent hover:border-slate-300 dark:hover:border-slate-700 focus:border-brand-500 rounded-xl text-xs sm:text-sm text-slate-700 dark:text-slate-200 focus:outline-none cursor-pointer transition"
+                        >
                             <option value="all">Tüm Öncelikler</option>
                             <option value="urgent">🟣 Acil</option>
                             <option value="high">🔴 Yüksek</option>
@@ -1014,28 +222,45 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                 <!-- Masaüstü Sağ Araçlar -->
                 <div class="hidden xl:flex items-center gap-2 pl-2 border-l border-slate-200 dark:border-slate-800">
                     <!-- Hızlı Yapışkan Not Çekmecesi Butonu -->
-                    <button onclick="toggleMiniStickyDrawer()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-200/80 dark:border-amber-500/30 hover:bg-amber-100 dark:hover:bg-amber-500/25 transition shrink-0" title="Ekran değiştirmeden hızlı yapışkan notlarını aç">
+                    <button 
+                        onclick="toggleMiniStickyDrawer()" 
+                        class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-200/80 dark:border-amber-500/30 hover:bg-amber-100 dark:hover:bg-amber-500/25 transition shrink-0"
+                        title="Ekran değiştirmeden hızlı yapışkan notlarını aç"
+                    >
                         <i class="ph-fill ph-note-pencil text-base text-amber-500"></i>
                         <span>Hızlı Notlar</span>
                     </button>
 
                     <!-- Köprü & Güncelleme Butonu -->
-                    <button onclick="openBridgeModal()" class="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 hover:border-brand-400 dark:hover:border-brand-500 transition shrink-0" title="Masaüstü Kurulum, Veri Dosyası Bağlama ve Canlı Güncelleme Köprüsü">
+                    <button 
+                        onclick="openBridgeModal()" 
+                        class="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 hover:border-brand-400 dark:hover:border-brand-500 transition shrink-0"
+                        title="Masaüstü Kurulum, Veri Dosyası Bağlama ve Canlı Güncelleme Köprüsü"
+                    >
                         <span id="desktopBridgeStatusDot" class="w-2 h-2 rounded-full bg-emerald-500 ring-4 ring-emerald-500/20"></span>
                         <i class="ph-bold ph-ArrowsLeftRight text-sm hidden"></i>
-                        <span>Köprü &amp; Güncelleme</span>
+                        <span>Köprü & Güncelleme</span>
                     </button>
 
                     <!-- Aktif Hatırlatıcılar Zili -->
                     <div class="relative">
-                        <button id="desktopReminderBtn" onclick="toggleRemindersPopover()" class="relative p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/90 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition" title="Aktif Hatırlatıcılar">
-                            <i id="desktopBellIcon" class="ph ph-bell-ringing text-lg"></i>
-                            <span id="desktopReminderBadge" class="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-rose-500 text-white text-[11px] font-bold flex items-center justify-center shadow-sm">1</span>
+                        <button 
+                            id="desktopReminderBtn" 
+                            onclick="toggleRemindersPopover()" 
+                            class="relative p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/90 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition"
+                            title="Aktif Hatırlatıcılar"
+                        >
+                            <i id="desktopBellIcon" class="ph ph-bell text-lg"></i>
+                            <span id="desktopReminderBadge" class="hidden absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-rose-500 text-white text-[11px] font-bold flex items-center justify-center shadow-sm">0</span>
                         </button>
                     </div>
 
                     <!-- Karanlık Mod Seçici -->
-                    <button onclick="toggleTheme()" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/90 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition" title="Görünümü Değiştir">
+                    <button 
+                        onclick="toggleTheme()" 
+                        class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/90 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition" 
+                        title="Görünümü Değiştir"
+                    >
                         <i class="ph ph-moon dark:hidden text-lg"></i>
                         <i class="ph ph-sun hidden dark:inline text-lg text-amber-400"></i>
                     </button>
@@ -1043,7 +268,10 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
                 <!-- Ana Aksiyon: + Yeni Görev -->
                 <div class="flex items-center gap-2 ml-auto sm:ml-0">
-                    <button onclick="openCreateModal('todo')" class="flex items-center gap-1.5 bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-md shadow-brand-500/20 transition shrink-0">
+                    <button 
+                        onclick="openCreateModal('todo')" 
+                        class="flex items-center gap-1.5 bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-md shadow-brand-500/20 transition shrink-0"
+                    >
                         <i class="ph-bold ph-plus text-sm"></i>
                         <span>Yeni Görev</span>
                     </button>
@@ -1069,19 +297,8 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             </div>
         </div>
         <div id="remindersListContainer" class="max-h-80 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
-                <div onclick="openDetailDrawer('task-1796217434999'); document.getElementById('remindersPopover').classList.add('hidden');" class="px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-800/70 cursor-pointer flex items-center justify-between gap-3 transition">
-                    <div class="min-w-0">
-                        <p class="text-xs font-semibold text-slate-800 dark:text-slate-100 truncate">Günlük Gelen Kutusu &amp; Günün Önceliklerini Planla</p>
-                        <p class="text-[11px] text-amber-600 dark:text-amber-400 mt-0.5 flex items-center gap-1">
-                            <i class="ph-fill ph-alarm"></i>
-                            <span>02 Ara 2026 17:02</span>
-                        </p>
-                    </div>
-                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 shrink-0">
-                        To Do
-                    </span>
-                </div>
-            </div>
+            <!-- JS ile doldurulur -->
+        </div>
     </div>
 
     <!-- ========================================================= -->
@@ -1097,7 +314,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                         <span class="w-3 h-3 rounded-full bg-slate-500 ring-4 ring-slate-500/15"></span>
                         <h2 class="font-bold text-sm tracking-wide text-slate-800 dark:text-slate-100">To Do</h2>
                         <span class="text-xs text-slate-400 dark:text-slate-500 font-normal">Yapılacaklar</span>
-                        <span id="count-todo" class="ml-1 px-2 py-0.5 text-xs font-bold rounded-full bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 shadow-sm">1</span>
+                        <span id="count-todo" class="ml-1 px-2 py-0.5 text-xs font-bold rounded-full bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 shadow-sm">0</span>
                     </div>
                     <button onclick="openCreateModal('todo')" class="p-1.5 rounded-lg text-slate-500 hover:text-brand-600 hover:bg-white dark:hover:bg-slate-800 transition" title="Detaylı görev ekle">
                         <i class="ph-bold ph-plus text-base"></i>
@@ -1110,71 +327,14 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                         <input type="text" id="inlineInput-todo" placeholder="Hızlı görev ekle ve Enter'a bas..." class="w-full bg-transparent text-xs text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none py-0.5">
                     </div>
                 </form>
-                <div id="col-todo" data-status="todo" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event, 'todo')" class="column-dropzone flex-1 overflow-y-auto p-3 space-y-3 border-2 border-transparent rounded-b-2xl"><div class="task-card group bg-white dark:bg-slate-800/95 rounded-xl p-4 shadow-sm hover:shadow-md border border-slate-200/90 dark:border-slate-700/80 cursor-pointer select-none relative" draggable="true" data-id="task-1796217434999">
-                <div class="flex items-start justify-between gap-2 mb-2">
-                    <div class="flex items-center flex-wrap gap-1.5">
-                        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[11px] font-semibold border bg-rose-50 text-rose-700 border-rose-200/80 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30">
-                            <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
-                            Yüksek
-                        </span>
-                        
-                            <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 dark:bg-slate-700/70 text-slate-600 dark:text-slate-300 truncate max-w-[115px]">
-                                Günlük Rutin
-                            </span>
-                        
-                    </div>
-
-                    <div class="flex items-center gap-1 shrink-0" onclick="event.stopPropagation()">
-                        <div class="flex items-center gap-1 opacity-95 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
-                            
-                    <button onclick="quickMoveTask('task-1796217434999', 'inprogress')" title="In Progress sütununa taşı" class="px-2 py-1 rounded-lg bg-amber-50 dark:bg-amber-500/15 hover:bg-amber-100 text-amber-700 dark:text-amber-300 text-[11px] font-semibold transition">
-                        Başla -&gt;
-                    </button>
-                
-                        </div>
-                        <button onclick="openQuickDeleteModal('task-1796217434999')" title="Görevi Hemen Sil" class="w-6 h-6 rounded-lg flex items-center justify-center text-rose-500 hover:text-white bg-rose-50 dark:bg-rose-500/15 hover:bg-rose-600 dark:hover:bg-rose-600 border border-rose-200/70 dark:border-rose-500/30 transition shrink-0">
-                            <i class="ph-bold ph-trash text-xs"></i>
-                        </button>
-                    </div>
-                </div>
-
-                <h3 class="text-sm font-semibold leading-snug mb-2.5 text-slate-800 dark:text-slate-100">
-                    Günlük Gelen Kutusu &amp; Günün Önceliklerini Planla
-                </h3>
-
-                
-                    <div class="mb-2.5">
-                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-500/30">
-                            <i class="ph-bold ph-arrows-clockwise text-xs"></i>
-                            <span>🔄 Günlük • 09:00</span>
-                        </span>
-                    </div>
-                
-
-                <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-100 dark:border-slate-700/60 text-xs text-slate-400">
-                    <div class="flex items-center gap-3">
-                        <span class="inline-flex items-center gap-1 text-brand-600 dark:text-brand-400 font-medium" title="1 Yorum">
-                            <i class="ph ph-fill ph-chat-circle-dots text-sm"></i>
-                            <span>1</span>
-                        </span>
-                        
-                            <span class="inline-flex items-center gap-1 text-indigo-600 dark:text-indigo-400 font-medium" title="Görev notu bulunuyor">
-                                <i class="ph-fill ph-notebook text-sm"></i>
-                                <span class="text-[11px]">Not</span>
-                            </span>
-                        
-                    </div>
-
-                    <div class="flex items-center">
-                        
-                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300" title="Kurulu hatırlatıcı">
-                    <i class="ph-fill ph-alarm text-xs"></i>
-                    <span>02 Ara 17:02</span>
-                </span>
-            
-                    </div>
-                </div>
-            </div></div>
+                <div 
+                    id="col-todo" 
+                    data-status="todo"
+                    ondragover="handleDragOver(event)" 
+                    ondragleave="handleDragLeave(event)" 
+                    ondrop="handleDrop(event, 'todo')"
+                    class="column-dropzone flex-1 overflow-y-auto p-3 space-y-3 border-2 border-transparent rounded-b-2xl"
+                ></div>
             </section>
 
             <!-- SÜTUN 2: IN PROGRESS (DEVAM EDENLER) -->
@@ -1184,7 +344,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                         <span class="w-3 h-3 rounded-full bg-amber-500 ring-4 ring-amber-500/20"></span>
                         <h2 class="font-bold text-sm tracking-wide text-slate-800 dark:text-slate-100">In Progress</h2>
                         <span class="text-xs text-slate-400 dark:text-slate-500 font-normal">Devam Edenler</span>
-                        <span id="count-inprogress" class="ml-1 px-2 py-0.5 text-xs font-bold rounded-full bg-white dark:bg-slate-800 text-amber-600 dark:text-amber-400 shadow-sm">1</span>
+                        <span id="count-inprogress" class="ml-1 px-2 py-0.5 text-xs font-bold rounded-full bg-white dark:bg-slate-800 text-amber-600 dark:text-amber-400 shadow-sm">0</span>
                     </div>
                     <button onclick="openCreateModal('inprogress')" class="p-1.5 rounded-lg text-slate-500 hover:text-brand-600 hover:bg-white dark:hover:bg-slate-800 transition" title="Detaylı görev ekle">
                         <i class="ph-bold ph-plus text-base"></i>
@@ -1196,63 +356,14 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                         <input type="text" id="inlineInput-inprogress" placeholder="Devam eden iş ekle..." class="w-full bg-transparent text-xs text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none py-0.5">
                     </div>
                 </form>
-                <div id="col-inprogress" data-status="inprogress" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event, 'inprogress')" class="column-dropzone flex-1 overflow-y-auto p-3 space-y-3 border-2 border-transparent rounded-b-2xl"><div class="task-card group bg-white dark:bg-slate-800/95 rounded-xl p-4 shadow-sm hover:shadow-md border border-slate-200/90 dark:border-slate-700/80 cursor-pointer select-none relative" draggable="true" data-id="task-1796217435999">
-                <div class="flex items-start justify-between gap-2 mb-2">
-                    <div class="flex items-center flex-wrap gap-1.5">
-                        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[11px] font-semibold border bg-purple-50 text-purple-700 border-purple-200/90 dark:bg-purple-500/15 dark:text-purple-300 dark:border-purple-500/30">
-                            <span class="w-1.5 h-1.5 rounded-full bg-purple-600"></span>
-                            Acil
-                        </span>
-                        
-                            <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 dark:bg-slate-700/70 text-slate-600 dark:text-slate-300 truncate max-w-[115px]">
-                                Yazılım
-                            </span>
-                        
-                    </div>
-
-                    <div class="flex items-center gap-1 shrink-0" onclick="event.stopPropagation()">
-                        <div class="flex items-center gap-1 opacity-95 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
-                            
-                    <button onclick="quickMoveTask('task-1796217435999', 'todo')" title="Geri Al (To Do)" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-600 dark:text-slate-200 text-[11px] font-medium transition">
-                        &lt;- Geri Al
-                    </button>
-                
-                    <button onclick="quickMoveTask('task-1796217435999', 'done')" title="Done sütununa taşı" class="px-2 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 hover:bg-emerald-100 text-emerald-700 dark:text-emerald-300 text-[11px] font-semibold transition">
-                        Bitir ✓
-                    </button>
-                
-                        </div>
-                        <button onclick="openQuickDeleteModal('task-1796217435999')" title="Görevi Hemen Sil" class="w-6 h-6 rounded-lg flex items-center justify-center text-rose-500 hover:text-white bg-rose-50 dark:bg-rose-500/15 hover:bg-rose-600 dark:hover:bg-rose-600 border border-rose-200/70 dark:border-rose-500/30 transition shrink-0">
-                            <i class="ph-bold ph-trash text-xs"></i>
-                        </button>
-                    </div>
-                </div>
-
-                <h3 class="text-sm font-semibold leading-snug mb-2.5 text-slate-800 dark:text-slate-100">
-                    API performans iyileştirmesi ve önbellek katmanı testi
-                </h3>
-
-                
-
-                <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-100 dark:border-slate-700/60 text-xs text-slate-400">
-                    <div class="flex items-center gap-3">
-                        <span class="inline-flex items-center gap-1 text-brand-600 dark:text-brand-400 font-medium" title="1 Yorum">
-                            <i class="ph ph-fill ph-chat-circle-dots text-sm"></i>
-                            <span>1</span>
-                        </span>
-                        
-                            <span class="inline-flex items-center gap-1 text-indigo-600 dark:text-indigo-400 font-medium" title="Görev notu bulunuyor">
-                                <i class="ph-fill ph-notebook text-sm"></i>
-                                <span class="text-[11px]">Not</span>
-                            </span>
-                        
-                    </div>
-
-                    <div class="flex items-center">
-                        
-                    </div>
-                </div>
-            </div></div>
+                <div 
+                    id="col-inprogress" 
+                    data-status="inprogress"
+                    ondragover="handleDragOver(event)" 
+                    ondragleave="handleDragLeave(event)" 
+                    ondrop="handleDrop(event, 'inprogress')"
+                    class="column-dropzone flex-1 overflow-y-auto p-3 space-y-3 border-2 border-transparent rounded-b-2xl"
+                ></div>
             </section>
 
             <!-- SÜTUN 3: DONE (TAMAMLANANLAR) -->
@@ -1262,7 +373,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                         <span class="w-3 h-3 rounded-full bg-emerald-500 ring-4 ring-emerald-500/20"></span>
                         <h2 class="font-bold text-sm tracking-wide text-slate-800 dark:text-slate-100">Done</h2>
                         <span class="text-xs text-slate-400 dark:text-slate-500 font-normal">Tamamlananlar</span>
-                        <span id="count-done" class="ml-1 px-2 py-0.5 text-xs font-bold rounded-full bg-white dark:bg-slate-800 text-emerald-600 dark:text-emerald-400 shadow-sm">1</span>
+                        <span id="count-done" class="ml-1 px-2 py-0.5 text-xs font-bold rounded-full bg-white dark:bg-slate-800 text-emerald-600 dark:text-emerald-400 shadow-sm">0</span>
                     </div>
                     <button onclick="openCreateModal('done')" class="p-1.5 rounded-lg text-slate-500 hover:text-brand-600 hover:bg-white dark:hover:bg-slate-800 transition" title="Detaylı görev ekle">
                         <i class="ph-bold ph-plus text-base"></i>
@@ -1274,59 +385,14 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                         <input type="text" id="inlineInput-done" placeholder="Tamamlanan iş ekle..." class="w-full bg-transparent text-xs text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none py-0.5">
                     </div>
                 </form>
-                <div id="col-done" data-status="done" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event, 'done')" class="column-dropzone flex-1 overflow-y-auto p-3 space-y-3 border-2 border-transparent rounded-b-2xl"><div class="task-card group bg-white dark:bg-slate-800/95 rounded-xl p-4 shadow-sm hover:shadow-md border border-slate-200/90 dark:border-slate-700/80 cursor-pointer select-none relative" draggable="true" data-id="task-1796217437999">
-                <div class="flex items-start justify-between gap-2 mb-2">
-                    <div class="flex items-center flex-wrap gap-1.5">
-                        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[11px] font-semibold border bg-amber-50 text-amber-700 border-amber-200/80 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30">
-                            <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                            Orta
-                        </span>
-                        
-                            <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 dark:bg-slate-700/70 text-slate-600 dark:text-slate-300 truncate max-w-[115px]">
-                                Sistem
-                            </span>
-                        
-                    </div>
-
-                    <div class="flex items-center gap-1 shrink-0" onclick="event.stopPropagation()">
-                        <div class="flex items-center gap-1 opacity-95 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
-                            
-                    <button onclick="quickMoveTask('task-1796217437999', 'inprogress')" title="Geri Al (In Progress)" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-600 dark:text-slate-200 text-[11px] font-medium transition">
-                        &lt;- Geri Al
-                    </button>
-                
-                        </div>
-                        <button onclick="openQuickDeleteModal('task-1796217437999')" title="Görevi Hemen Sil" class="w-6 h-6 rounded-lg flex items-center justify-center text-rose-500 hover:text-white bg-rose-50 dark:bg-rose-500/15 hover:bg-rose-600 dark:hover:bg-rose-600 border border-rose-200/70 dark:border-rose-500/30 transition shrink-0">
-                            <i class="ph-bold ph-trash text-xs"></i>
-                        </button>
-                    </div>
-                </div>
-
-                <h3 class="text-sm font-semibold leading-snug mb-2.5 line-through text-slate-400 dark:text-slate-500">
-                    Yaparım! v2.0 Rutin Motoru &amp; Masaüstü Güncelleme Köprüsü kurulumu
-                </h3>
-
-                
-
-                <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-100 dark:border-slate-700/60 text-xs text-slate-400">
-                    <div class="flex items-center gap-3">
-                        <span class="inline-flex items-center gap-1 " title="0 Yorum">
-                            <i class="ph  ph-chat-circle-dots text-sm"></i>
-                            <span>0</span>
-                        </span>
-                        
-                            <span class="inline-flex items-center gap-1 text-indigo-600 dark:text-indigo-400 font-medium" title="Görev notu bulunuyor">
-                                <i class="ph-fill ph-notebook text-sm"></i>
-                                <span class="text-[11px]">Not</span>
-                            </span>
-                        
-                    </div>
-
-                    <div class="flex items-center">
-                        
-                    </div>
-                </div>
-            </div></div>
+                <div 
+                    id="col-done" 
+                    data-status="done"
+                    ondragover="handleDragOver(event)" 
+                    ondragleave="handleDragLeave(event)" 
+                    ondrop="handleDrop(event, 'done')"
+                    class="column-dropzone flex-1 overflow-y-auto p-3 space-y-3 border-2 border-transparent rounded-b-2xl"
+                ></div>
             </section>
 
         </div>
@@ -1346,9 +412,9 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                     <div>
                         <div class="flex flex-wrap items-center gap-2">
                             <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
-                                Tekrarlayan Görevler &amp; Rutin Motoru
+                                Tekrarlayan Görevler & Rutin Motoru
                             </h2>
-                            <span id="routineCurrentDateBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Aktif Takvim: 2 Aralık 2026 Çarşamba</span>
+                            <span id="routineCurrentDateBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"></span>
                         </div>
                         <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
                             Günlük, haftalık ve aylık rutinleriniz günü geldiğinde otomatik olarak <strong>To Do</strong> sütununda yeni görev kartı açar. Periyotlarını aşağıdan istediğiniz an değiştirebilirsiniz.
@@ -1357,11 +423,18 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2.5 shrink-0">
-                    <button onclick="simulateNewDayForRoutines()" class="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-500/15 hover:bg-amber-100 dark:hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 border border-amber-200/80 dark:border-amber-500/30 text-xs sm:text-sm font-semibold transition" title="Rutinlerin yeni günde otomatik görev üretmesini hemen canlı test edin">
+                    <button 
+                        onclick="simulateNewDayForRoutines()" 
+                        class="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-500/15 hover:bg-amber-100 dark:hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 border border-amber-200/80 dark:border-amber-500/30 text-xs sm:text-sm font-semibold transition"
+                        title="Rutinlerin yeni günde otomatik görev üretmesini hemen canlı test edin"
+                    >
                         <i class="ph-bold ph-sun-horizon text-base"></i>
                         <span>Yeni Günü Simüle Et (Test)</span>
                     </button>
-                    <button onclick="openCreateRoutineModal()" class="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-md shadow-emerald-500/20 transition">
+                    <button 
+                        onclick="openCreateRoutineModal()" 
+                        class="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-md shadow-emerald-500/20 transition"
+                    >
                         <i class="ph-bold ph-plus"></i>
                         <span>Yeni Tekrarlayan Rutin</span>
                     </button>
@@ -1370,204 +443,13 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
             <!-- Rutin İstatistik Kartları -->
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4" id="routineStatsBar">
-                <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800">
-                    <span class="text-xs text-slate-500 dark:text-slate-400">Aktif Rutinler</span>
-                    <p class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">3 <span class="text-xs font-normal text-slate-400">/ 3</span></p>
-                </div>
-                <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800">
-                    <span class="text-xs text-slate-500 dark:text-slate-400">🔄 Günlük Görevler</span>
-                    <p class="text-2xl font-extrabold text-slate-900 dark:text-white mt-0.5">1</p>
-                </div>
-                <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800">
-                    <span class="text-xs text-slate-500 dark:text-slate-400">📅 Haftalık Görevler</span>
-                    <p class="text-2xl font-extrabold text-slate-900 dark:text-white mt-0.5">1</p>
-                </div>
-                <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800">
-                    <span class="text-xs text-slate-500 dark:text-slate-400">🗓️ Aylık Görevler</span>
-                    <p class="text-2xl font-extrabold text-slate-900 dark:text-white mt-0.5">1</p>
-                </div>
+                <!-- JS ile doldurulur -->
             </div>
 
             <!-- Rutin Şablonları Listesi -->
             <div id="routinesListGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                    <article class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between gap-4">
-                        <div class="space-y-3">
-                            <div class="flex items-start justify-between gap-3">
-                                <div class="space-y-1">
-                                    <div class="flex flex-wrap items-center gap-1.5">
-                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold border bg-rose-50 text-rose-700 border-rose-200/80 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30">
-                                            <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
-                                            Yüksek
-                                        </span>
-                                        <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Günlük Rutin</span>
-                                        <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300">
-                                            Aktif Rutin
-                                        </span>
-                                    </div>
-                                    <h3 class="text-base font-bold text-slate-900 dark:text-white">Günlük Gelen Kutusu &amp; Günün Önceliklerini Planla</h3>
-                                </div>
-
-                                <div class="flex items-center gap-1 shrink-0">
-                                    <button onclick="toggleRoutineActive('routine-daily-1')" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-600 dark:text-slate-300 transition" title="Duraklat">
-                                        <i class="ph-bold ph-pause text-sm"></i>
-                                    </button>
-                                    <button onclick="deleteRoutineTemplate('routine-daily-1')" class="p-2 rounded-xl bg-rose-50 dark:bg-rose-500/10 hover:bg-rose-100 text-rose-600 dark:text-rose-400 transition" title="Rutin Şablonunu Sil">
-                                        <i class="ph-bold ph-trash text-sm"></i>
-                                    </button>
-                                </div>
-                            </div>
-
-                            <!-- Hızlı Periyot Değiştirici (Günlük / Haftalık / Aylık) -->
-                            <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-800/90">
-                                <button onclick="updateRoutineTypeInline('routine-daily-1', 'daily')" class="py-1.5 rounded-lg text-xs font-semibold transition bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 shadow-sm">🔄 Günlük</button>
-                                <button onclick="updateRoutineTypeInline('routine-daily-1', 'weekly')" class="py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 dark:text-slate-400">📅 Haftalık</button>
-                                <button onclick="updateRoutineTypeInline('routine-daily-1', 'monthly')" class="py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 dark:text-slate-400">🗓️ Aylık</button>
-                            </div>
-
-                            
-                        <div class="text-xs text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/10 px-3 py-2 rounded-xl flex items-center justify-between">
-                            <span>Her gün otomatik olarak <strong>To Do</strong> sütununda yeni görev açar.</span>
-                            <span class="font-bold">09:00</span>
-                        </div>
-                    
-                        </div>
-
-                        <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 text-xs">
-                            <span class="text-slate-400">Son otomatik üretim: <strong>2026-12-02</strong></span>
-                            <button onclick="spawnRoutineNowManual('routine-daily-1')" class="px-3 py-1.5 rounded-xl bg-brand-50 dark:bg-brand-500/15 hover:bg-brand-100 text-brand-700 dark:text-brand-300 font-semibold flex items-center gap-1 transition">
-                                <i class="ph-bold ph-plus-circle"></i>
-                                <span>Bugün İçin Şimdi Aç</span>
-                            </button>
-                        </div>
-                    </article>
-                
-                    <article class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between gap-4">
-                        <div class="space-y-3">
-                            <div class="flex items-start justify-between gap-3">
-                                <div class="space-y-1">
-                                    <div class="flex flex-wrap items-center gap-1.5">
-                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold border bg-amber-50 text-amber-700 border-amber-200/80 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30">
-                                            <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                                            Orta
-                                        </span>
-                                        <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Toplantı</span>
-                                        <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300">
-                                            Aktif Rutin
-                                        </span>
-                                    </div>
-                                    <h3 class="text-base font-bold text-slate-900 dark:text-white">Haftalık Ekip Senkronizasyonu &amp; Durum Raporu</h3>
-                                </div>
-
-                                <div class="flex items-center gap-1 shrink-0">
-                                    <button onclick="toggleRoutineActive('routine-weekly-1')" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-600 dark:text-slate-300 transition" title="Duraklat">
-                                        <i class="ph-bold ph-pause text-sm"></i>
-                                    </button>
-                                    <button onclick="deleteRoutineTemplate('routine-weekly-1')" class="p-2 rounded-xl bg-rose-50 dark:bg-rose-500/10 hover:bg-rose-100 text-rose-600 dark:text-rose-400 transition" title="Rutin Şablonunu Sil">
-                                        <i class="ph-bold ph-trash text-sm"></i>
-                                    </button>
-                                </div>
-                            </div>
-
-                            <!-- Hızlı Periyot Değiştirici (Günlük / Haftalık / Aylık) -->
-                            <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-800/90">
-                                <button onclick="updateRoutineTypeInline('routine-weekly-1', 'daily')" class="py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 dark:text-slate-400">🔄 Günlük</button>
-                                <button onclick="updateRoutineTypeInline('routine-weekly-1', 'weekly')" class="py-1.5 rounded-lg text-xs font-semibold transition bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 shadow-sm">📅 Haftalık</button>
-                                <button onclick="updateRoutineTypeInline('routine-weekly-1', 'monthly')" class="py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 dark:text-slate-400">🗓️ Aylık</button>
-                            </div>
-
-                            <div class="flex flex-wrap items-center gap-1.5">
-                            <button onclick="toggleRoutineWeekdayInline('routine-weekly-1', 1)" class="px-2.5 py-1 rounded-lg text-xs font-bold border transition bg-emerald-600 text-white border-emerald-600">
-                                Pzt
-                            </button>
-                        
-                            <button onclick="toggleRoutineWeekdayInline('routine-weekly-1', 2)" class="px-2.5 py-1 rounded-lg text-xs font-bold border transition bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-emerald-400">
-                                Sal
-                            </button>
-                        
-                            <button onclick="toggleRoutineWeekdayInline('routine-weekly-1', 3)" class="px-2.5 py-1 rounded-lg text-xs font-bold border transition bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-emerald-400">
-                                Çar
-                            </button>
-                        
-                            <button onclick="toggleRoutineWeekdayInline('routine-weekly-1', 4)" class="px-2.5 py-1 rounded-lg text-xs font-bold border transition bg-emerald-600 text-white border-emerald-600">
-                                Per
-                            </button>
-                        
-                            <button onclick="toggleRoutineWeekdayInline('routine-weekly-1', 5)" class="px-2.5 py-1 rounded-lg text-xs font-bold border transition bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-emerald-400">
-                                Cum
-                            </button>
-                        
-                            <button onclick="toggleRoutineWeekdayInline('routine-weekly-1', 6)" class="px-2.5 py-1 rounded-lg text-xs font-bold border transition bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-emerald-400">
-                                Cmt
-                            </button>
-                        
-                            <button onclick="toggleRoutineWeekdayInline('routine-weekly-1', 0)" class="px-2.5 py-1 rounded-lg text-xs font-bold border transition bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-emerald-400">
-                                Paz
-                            </button>
-                        </div>
-                        </div>
-
-                        <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 text-xs">
-                            <span class="text-slate-400">Son otomatik üretim: <strong>2026-12-02</strong></span>
-                            <button onclick="spawnRoutineNowManual('routine-weekly-1')" class="px-3 py-1.5 rounded-xl bg-brand-50 dark:bg-brand-500/15 hover:bg-brand-100 text-brand-700 dark:text-brand-300 font-semibold flex items-center gap-1 transition">
-                                <i class="ph-bold ph-plus-circle"></i>
-                                <span>Bugün İçin Şimdi Aç</span>
-                            </button>
-                        </div>
-                    </article>
-                
-                    <article class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between gap-4">
-                        <div class="space-y-3">
-                            <div class="flex items-start justify-between gap-3">
-                                <div class="space-y-1">
-                                    <div class="flex flex-wrap items-center gap-1.5">
-                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold border bg-sky-50 text-sky-700 border-sky-200/80 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-500/30">
-                                            <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>
-                                            Düşük
-                                        </span>
-                                        <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Finans</span>
-                                        <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300">
-                                            Aktif Rutin
-                                        </span>
-                                    </div>
-                                    <h3 class="text-base font-bold text-slate-900 dark:text-white">Aylık Abonelik, Fatura &amp; Bütçe Kontrolü</h3>
-                                </div>
-
-                                <div class="flex items-center gap-1 shrink-0">
-                                    <button onclick="toggleRoutineActive('routine-monthly-1')" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-600 dark:text-slate-300 transition" title="Duraklat">
-                                        <i class="ph-bold ph-pause text-sm"></i>
-                                    </button>
-                                    <button onclick="deleteRoutineTemplate('routine-monthly-1')" class="p-2 rounded-xl bg-rose-50 dark:bg-rose-500/10 hover:bg-rose-100 text-rose-600 dark:text-rose-400 transition" title="Rutin Şablonunu Sil">
-                                        <i class="ph-bold ph-trash text-sm"></i>
-                                    </button>
-                                </div>
-                            </div>
-
-                            <!-- Hızlı Periyot Değiştirici (Günlük / Haftalık / Aylık) -->
-                            <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-800/90">
-                                <button onclick="updateRoutineTypeInline('routine-monthly-1', 'daily')" class="py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 dark:text-slate-400">🔄 Günlük</button>
-                                <button onclick="updateRoutineTypeInline('routine-monthly-1', 'weekly')" class="py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 dark:text-slate-400">📅 Haftalık</button>
-                                <button onclick="updateRoutineTypeInline('routine-monthly-1', 'monthly')" class="py-1.5 rounded-lg text-xs font-semibold transition bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 shadow-sm">🗓️ Aylık</button>
-                            </div>
-
-                            
-                        <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-800/70 px-3 py-2 rounded-xl">
-                            <span class="text-xs text-slate-600 dark:text-slate-300">Açılacağı gün:</span>
-                            <select onchange="updateRoutineMonthDayInline('routine-monthly-1', this.value)" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
-                                <option value="1">Her ayın 1. günü</option><option value="2">Her ayın 2. günü</option><option value="3">Her ayın 3. günü</option><option value="4">Her ayın 4. günü</option><option value="5">Her ayın 5. günü</option><option value="6">Her ayın 6. günü</option><option value="7">Her ayın 7. günü</option><option value="8">Her ayın 8. günü</option><option value="9">Her ayın 9. günü</option><option value="10">Her ayın 10. günü</option><option value="11">Her ayın 11. günü</option><option value="12">Her ayın 12. günü</option><option value="13">Her ayın 13. günü</option><option value="14">Her ayın 14. günü</option><option value="15" selected="">Her ayın 15. günü</option><option value="16">Her ayın 16. günü</option><option value="17">Her ayın 17. günü</option><option value="18">Her ayın 18. günü</option><option value="19">Her ayın 19. günü</option><option value="20">Her ayın 20. günü</option><option value="21">Her ayın 21. günü</option><option value="22">Her ayın 22. günü</option><option value="23">Her ayın 23. günü</option><option value="24">Her ayın 24. günü</option><option value="25">Her ayın 25. günü</option><option value="26">Her ayın 26. günü</option><option value="27">Her ayın 27. günü</option><option value="28">Her ayın 28. günü</option><option value="29">Her ayın 29. günü</option><option value="30">Her ayın 30. günü</option><option value="31">Her ayın 31. günü</option><option value="last">Her ayın son günü</option>
-                            </select>
-                        </div>
-                    
-                        </div>
-
-                        <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 text-xs">
-                            <span class="text-slate-400">Son otomatik üretim: <strong>Henüz üretilmedi</strong></span>
-                            <button onclick="spawnRoutineNowManual('routine-monthly-1')" class="px-3 py-1.5 rounded-xl bg-brand-50 dark:bg-brand-500/15 hover:bg-brand-100 text-brand-700 dark:text-brand-300 font-semibold flex items-center gap-1 transition">
-                                <i class="ph-bold ph-plus-circle"></i>
-                                <span>Bugün İçin Şimdi Aç</span>
-                            </button>
-                        </div>
-                    </article>
-                </div>
+                <!-- JS ile doldurulur -->
+            </div>
         </div>
     </section>
 
@@ -1626,87 +508,8 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
             <!-- Yapışkan Notlar Grid Alanı -->
             <div id="stickyNotesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-                    <div class="sticky-card rounded-2xl p-4 border shadow-sm flex flex-col justify-between min-h-[230px] bg-amber-100 dark:bg-amber-950/65 border-amber-300/90 dark:border-amber-700/60 text-amber-950 dark:text-amber-100">
-                        <div class="space-y-2.5 flex-1 flex flex-col">
-                            <div class="flex items-center justify-between gap-2 pb-2 border-b border-amber-200/90 dark:border-amber-800/60">
-                                <input type="text" value="⚡ Günün Odak Mottosu" oninput="updateStickyField('sticky-1796217433999', 'title', this.value)" placeholder="Not Başlığı..." class="w-full bg-transparent text-sm font-bold focus:outline-none placeholder-amber-700/45 dark:placeholder-amber-300/40">
-                                <div class="flex items-center gap-1 shrink-0">
-                                    <button onclick="toggleStickyPin('sticky-1796217433999')" class="p-1.5 rounded-lg hover:bg-amber-200/80 dark:hover:bg-amber-900/60 transition" title="Sabitlemeyi Kaldır">
-                                        <i class="ph-fill text-amber-600 dark:text-amber-300 ph-push-pin text-sm"></i>
-                                    </button>
-                                    <button onclick="deleteStickyNote('sticky-1796217433999')" class="p-1.5 rounded-lg hover:bg-amber-200/80 dark:hover:bg-amber-900/60 hover:text-rose-600 transition" title="Notu Sil">
-                                        <i class="ph ph-trash text-sm"></i>
-                                    </button>
-                                </div>
-                            </div>
-
-                            <textarea oninput="updateStickyField('sticky-1796217433999', 'content', this.value)" placeholder="Notunuzu buraya yazın..." class="w-full flex-1 bg-transparent text-xs sm:text-sm leading-relaxed resize-none focus:outline-none placeholder-amber-700/45 dark:placeholder-amber-300/40">Tekrarlayan günlük işleri otomatiğe bağla, zihnini yaratıcı işlere sakla! İstediğin notu alttaki butonla hemen göreve dönüştürebilirsin.</textarea>
-                        </div>
-
-                        <div class="pt-3 mt-2 border-t border-amber-200/90 dark:border-amber-800/60 flex items-center justify-between gap-2">
-                            <div class="flex items-center gap-1.5">
-                                
-                    <button onclick="changeStickyColor('sticky-1796217433999', 'yellow')" class="w-3.5 h-3.5 rounded-full bg-amber-300 border border-black/15 hover:scale-125 transition" title="Sarı"></button>
-                
-                    <button onclick="changeStickyColor('sticky-1796217433999', 'pink')" class="w-3.5 h-3.5 rounded-full bg-rose-300 border border-black/15 hover:scale-125 transition" title="Pembe"></button>
-                
-                    <button onclick="changeStickyColor('sticky-1796217433999', 'blue')" class="w-3.5 h-3.5 rounded-full bg-sky-300 border border-black/15 hover:scale-125 transition" title="Mavi"></button>
-                
-                    <button onclick="changeStickyColor('sticky-1796217433999', 'green')" class="w-3.5 h-3.5 rounded-full bg-emerald-300 border border-black/15 hover:scale-125 transition" title="Yeşil"></button>
-                
-                    <button onclick="changeStickyColor('sticky-1796217433999', 'purple')" class="w-3.5 h-3.5 rounded-full bg-violet-300 border border-black/15 hover:scale-125 transition" title="Mor"></button>
-                
-                    <button onclick="changeStickyColor('sticky-1796217433999', 'orange')" class="w-3.5 h-3.5 rounded-full bg-orange-300 border border-black/15 hover:scale-125 transition" title="Turuncu"></button>
-                
-                            </div>
-                            <button onclick="convertStickyToTask('sticky-1796217433999')" class="px-2.5 py-1 rounded-lg bg-white/75 dark:bg-slate-900/60 hover:bg-white dark:hover:bg-slate-900 text-slate-800 dark:text-slate-100 text-[11px] font-bold shadow-sm transition flex items-center gap-1">
-                                <i class="ph-bold ph-arrow-right"></i>
-                                <span>Göreve Dönüştür</span>
-                            </button>
-                        </div>
-                    </div>
-                
-                    <div class="sticky-card rounded-2xl p-4 border shadow-sm flex flex-col justify-between min-h-[230px] bg-rose-100 dark:bg-rose-950/65 border-rose-300/90 dark:border-rose-700/60 text-rose-950 dark:text-rose-100">
-                        <div class="space-y-2.5 flex-1 flex flex-col">
-                            <div class="flex items-center justify-between gap-2 pb-2 border-b border-rose-200/90 dark:border-rose-800/60">
-                                <input type="text" value="📌 Toplantıda Sorulacaklar" oninput="updateStickyField('sticky-1796217435999', 'title', this.value)" placeholder="Not Başlığı..." class="w-full bg-transparent text-sm font-bold focus:outline-none placeholder-rose-700/45 dark:placeholder-rose-300/40">
-                                <div class="flex items-center gap-1 shrink-0">
-                                    <button onclick="toggleStickyPin('sticky-1796217435999')" class="p-1.5 rounded-lg hover:bg-rose-200/80 dark:hover:bg-rose-900/60 transition" title="En Üste Sabitle">
-                                        <i class="ph ph-push-pin text-sm"></i>
-                                    </button>
-                                    <button onclick="deleteStickyNote('sticky-1796217435999')" class="p-1.5 rounded-lg hover:bg-rose-200/80 dark:hover:bg-rose-900/60 hover:text-rose-600 transition" title="Notu Sil">
-                                        <i class="ph ph-trash text-sm"></i>
-                                    </button>
-                                </div>
-                            </div>
-
-                            <textarea oninput="updateStickyField('sticky-1796217435999', 'content', this.value)" placeholder="Notunuzu buraya yazın..." class="w-full flex-1 bg-transparent text-xs sm:text-sm leading-relaxed resize-none focus:outline-none placeholder-rose-700/45 dark:placeholder-rose-300/40">1. Masaüstü güncelleme köprüsü için GitHub repo adresi
-2. Slack &amp; Gmail akışı için çalışma alanı izinleri</textarea>
-                        </div>
-
-                        <div class="pt-3 mt-2 border-t border-rose-200/90 dark:border-rose-800/60 flex items-center justify-between gap-2">
-                            <div class="flex items-center gap-1.5">
-                                
-                    <button onclick="changeStickyColor('sticky-1796217435999', 'yellow')" class="w-3.5 h-3.5 rounded-full bg-amber-300 border border-black/15 hover:scale-125 transition" title="Sarı"></button>
-                
-                    <button onclick="changeStickyColor('sticky-1796217435999', 'pink')" class="w-3.5 h-3.5 rounded-full bg-rose-300 border border-black/15 hover:scale-125 transition" title="Pembe"></button>
-                
-                    <button onclick="changeStickyColor('sticky-1796217435999', 'blue')" class="w-3.5 h-3.5 rounded-full bg-sky-300 border border-black/15 hover:scale-125 transition" title="Mavi"></button>
-                
-                    <button onclick="changeStickyColor('sticky-1796217435999', 'green')" class="w-3.5 h-3.5 rounded-full bg-emerald-300 border border-black/15 hover:scale-125 transition" title="Yeşil"></button>
-                
-                    <button onclick="changeStickyColor('sticky-1796217435999', 'purple')" class="w-3.5 h-3.5 rounded-full bg-violet-300 border border-black/15 hover:scale-125 transition" title="Mor"></button>
-                
-                    <button onclick="changeStickyColor('sticky-1796217435999', 'orange')" class="w-3.5 h-3.5 rounded-full bg-orange-300 border border-black/15 hover:scale-125 transition" title="Turuncu"></button>
-                
-                            </div>
-                            <button onclick="convertStickyToTask('sticky-1796217435999')" class="px-2.5 py-1 rounded-lg bg-white/75 dark:bg-slate-900/60 hover:bg-white dark:hover:bg-slate-900 text-slate-800 dark:text-slate-100 text-[11px] font-bold shadow-sm transition flex items-center gap-1">
-                                <i class="ph-bold ph-arrow-right"></i>
-                                <span>Göreve Dönüştür</span>
-                            </button>
-                        </div>
-                    </div>
-                </div>
+                <!-- JS ile Sticky Note kartları buraya render edilir -->
+            </div>
         </div>
     </section>
 
@@ -1735,8 +538,18 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         </div>
 
         <div class="p-4 border-b border-slate-200/70 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 space-y-2.5">
-            <input type="text" id="miniStickyTitle" placeholder="Not başlığı (isteğe bağlı)..." class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:border-amber-400">
-            <textarea id="miniStickyContent" rows="2" placeholder="Aklınıza gelen fikri hemen buraya karalayın..." class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:border-amber-400 resize-none"></textarea>
+            <input 
+                type="text" 
+                id="miniStickyTitle" 
+                placeholder="Not başlığı (isteğe bağlı)..." 
+                class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:border-amber-400"
+            >
+            <textarea 
+                id="miniStickyContent" 
+                rows="2" 
+                placeholder="Aklınıza gelen fikri hemen buraya karalayın..." 
+                class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:border-amber-400 resize-none"
+            ></textarea>
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-1.5" id="miniColorPicker">
                     <button type="button" onclick="selectMiniColor('yellow')" data-color="yellow" class="mini-color-btn w-5 h-5 rounded-full bg-amber-300 ring-2 ring-offset-1 ring-slate-700 dark:ring-white"></button>
@@ -1753,30 +566,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             </div>
         </div>
 
-        <div id="miniStickyList" class="flex-1 overflow-y-auto p-4 space-y-3">
-                    <div class="p-3 rounded-xl border bg-amber-100 dark:bg-amber-950/65 border-amber-300/90 dark:border-amber-700/60 text-amber-950 dark:text-amber-100 space-y-1.5">
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="text-xs font-bold truncate">⚡ Günün Odak Mottosu</span>
-                            <div class="flex items-center gap-1 shrink-0">
-                                <button onclick="convertStickyToTask('sticky-1796217433999')" class="text-[10px] font-bold px-2 py-0.5 rounded bg-white/75 dark:bg-slate-900/60 text-slate-800 dark:text-slate-100" title="To Do sütununa görev olarak ekle">+ Görev</button>
-                                <button onclick="deleteStickyNote('sticky-1796217433999')" class="p-1 hover:text-rose-600"><i class="ph ph-trash text-xs"></i></button>
-                            </div>
-                        </div>
-                        <p class="text-xs whitespace-pre-line leading-relaxed opacity-90">Tekrarlayan günlük işleri otomatiğe bağla, zihnini yaratıcı işlere sakla! İstediğin notu alttaki butonla hemen göreve dönüştürebilirsin.</p>
-                    </div>
-                
-                    <div class="p-3 rounded-xl border bg-rose-100 dark:bg-rose-950/65 border-rose-300/90 dark:border-rose-700/60 text-rose-950 dark:text-rose-100 space-y-1.5">
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="text-xs font-bold truncate">📌 Toplantıda Sorulacaklar</span>
-                            <div class="flex items-center gap-1 shrink-0">
-                                <button onclick="convertStickyToTask('sticky-1796217435999')" class="text-[10px] font-bold px-2 py-0.5 rounded bg-white/75 dark:bg-slate-900/60 text-slate-800 dark:text-slate-100" title="To Do sütununa görev olarak ekle">+ Görev</button>
-                                <button onclick="deleteStickyNote('sticky-1796217435999')" class="p-1 hover:text-rose-600"><i class="ph ph-trash text-xs"></i></button>
-                            </div>
-                        </div>
-                        <p class="text-xs whitespace-pre-line leading-relaxed opacity-90">1. Masaüstü güncelleme köprüsü için GitHub repo adresi
-2. Slack &amp; Gmail akışı için çalışma alanı izinleri</p>
-                    </div>
-                </div>
+        <div id="miniStickyList" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
     </aside>
 
     <!-- ========================================================= -->
@@ -1799,7 +589,13 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             <form id="createTaskForm" onsubmit="handleCreateTask(event)" class="p-6 space-y-4 max-h-[85vh] overflow-y-auto">
                 <div>
                     <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Görev Başlığı *</label>
-                    <input type="text" id="newTaskTitle" required="" placeholder="Örn: Günlük ekip stand-up notlarını paylaş" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 transition">
+                    <input 
+                        type="text" 
+                        id="newTaskTitle" 
+                        required 
+                        placeholder="Örn: Günlük ekip stand-up notlarını paylaş" 
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 transition"
+                    >
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1864,24 +660,41 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                     <!-- Aylık Gün Seçici -->
                     <div id="createRecMonthlyBox" class="hidden pt-1 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <span class="text-xs text-slate-600 dark:text-slate-300">Her ayın hangi günü To Do sütununa açılsın?</span>
-                        <select id="createRecMonthDay" class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-800 dark:text-slate-100"><option value="1">Her ayın 1. günü</option><option value="2">Her ayın 2. günü</option><option value="3">Her ayın 3. günü</option><option value="4">Her ayın 4. günü</option><option value="5">Her ayın 5. günü</option><option value="6">Her ayın 6. günü</option><option value="7">Her ayın 7. günü</option><option value="8">Her ayın 8. günü</option><option value="9">Her ayın 9. günü</option><option value="10">Her ayın 10. günü</option><option value="11">Her ayın 11. günü</option><option value="12">Her ayın 12. günü</option><option value="13">Her ayın 13. günü</option><option value="14">Her ayın 14. günü</option><option value="15">Her ayın 15. günü</option><option value="16">Her ayın 16. günü</option><option value="17">Her ayın 17. günü</option><option value="18">Her ayın 18. günü</option><option value="19">Her ayın 19. günü</option><option value="20">Her ayın 20. günü</option><option value="21">Her ayın 21. günü</option><option value="22">Her ayın 22. günü</option><option value="23">Her ayın 23. günü</option><option value="24">Her ayın 24. günü</option><option value="25">Her ayın 25. günü</option><option value="26">Her ayın 26. günü</option><option value="27">Her ayın 27. günü</option><option value="28">Her ayın 28. günü</option><option value="29">Her ayın 29. günü</option><option value="30">Her ayın 30. günü</option><option value="31">Her ayın 31. günü</option><option value="last">Her ayın son günü</option></select>
+                        <select id="createRecMonthDay" class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-800 dark:text-slate-100">
+                            <!-- JS ile 1..31 + Ayın son günü doldurulur -->
+                        </select>
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Etiket / Kategori</label>
-                        <input type="text" id="newTaskCategory" placeholder="Örn: Rutin, Yazılım, Rapor" maxlength="24" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-brand-500 transition">
+                        <input 
+                            type="text" 
+                            id="newTaskCategory" 
+                            placeholder="Örn: Rutin, Yazılım, Rapor" 
+                            maxlength="24"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-brand-500 transition"
+                        >
                     </div>
                     <div>
                         <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Hatırlatıcı (İsteğe Bağlı)</label>
-                        <input type="datetime-local" id="newTaskReminder" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-brand-500 transition">
+                        <input 
+                            type="datetime-local" 
+                            id="newTaskReminder" 
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-brand-500 transition"
+                        >
                     </div>
                 </div>
 
                 <div>
                     <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Görev Notu (İsteğe Bağlı)</label>
-                    <textarea id="newTaskNotes" rows="3" placeholder="Görevle ilgili alt detaylar, kontrol listesi veya bağlantılar..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-brand-500 transition resize-none"></textarea>
+                    <textarea 
+                        id="newTaskNotes" 
+                        rows="3" 
+                        placeholder="Görevle ilgili alt detaylar, kontrol listesi veya bağlantılar..." 
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-brand-500 transition resize-none"
+                    ></textarea>
                 </div>
 
                 <div class="pt-2 flex items-center justify-end gap-2.5 border-t border-slate-100 dark:border-slate-800">
@@ -1928,7 +741,13 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                 <!-- Başlık Düzenleme -->
                 <div>
                     <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Görev Başlığı</label>
-                    <input type="text" id="detailTitleInput" onblur="saveDetailMeta()" onkeydown="if(event.key==='Enter'){this.blur();}" class="w-full text-xl font-bold bg-transparent border-b-2 border-transparent hover:border-slate-200 dark:hover:border-slate-700 focus:border-brand-500 text-slate-900 dark:text-white py-1 focus:outline-none transition">
+                    <input 
+                        type="text" 
+                        id="detailTitleInput" 
+                        onblur="saveDetailMeta()"
+                        onkeydown="if(event.key==='Enter'){this.blur();}"
+                        class="w-full text-xl font-bold bg-transparent border-b-2 border-transparent hover:border-slate-200 dark:hover:border-slate-700 focus:border-brand-500 text-slate-900 dark:text-white py-1 focus:outline-none transition"
+                    >
                 </div>
 
                 <!-- Durum, Öncelik ve Kategori Satırı -->
@@ -1952,7 +771,15 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                     </div>
                     <div>
                         <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Etiket / Kategori</label>
-                        <input type="text" id="detailCategoryInput" maxlength="24" placeholder="Etiket ekle..." onblur="saveDetailMeta()" onkeydown="if(event.key==='Enter'){this.blur();}" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-brand-500">
+                        <input 
+                            type="text" 
+                            id="detailCategoryInput" 
+                            maxlength="24"
+                            placeholder="Etiket ekle..."
+                            onblur="saveDetailMeta()"
+                            onkeydown="if(event.key==='Enter'){this.blur();}"
+                            class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-brand-500"
+                        >
                     </div>
                 </div>
 
@@ -1997,40 +824,9 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
                     <div id="detailRecMonthlyBox" class="hidden flex items-center justify-between gap-2 pt-1">
                         <span class="text-xs text-slate-600 dark:text-slate-300">Her ayın günü:</span>
-                        <select id="detailRecMonthDay" onchange="saveDetailRecurrenceConfig()" class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-800 dark:text-slate-100"><option value="1">Her ayın 1. günü</option><option value="2">Her ayın 2. günü</option><option value="3">Her ayın 3. günü</option><option value="4">Her ayın 4. günü</option><option value="5">Her ayın 5. günü</option><option value="6">Her ayın 6. günü</option><option value="7">Her ayın 7. günü</option><option value="8">Her ayın 8. günü</option><option value="9">Her ayın 9. günü</option><option value="10">Her ayın 10. günü</option><option value="11">Her ayın 11. günü</option><option value="12">Her ayın 12. günü</option><option value="13">Her ayın 13. günü</option><option value="14">Her ayın 14. günü</option><option value="15">Her ayın 15. günü</option><option value="16">Her ayın 16. günü</option><option value="17">Her ayın 17. günü</option><option value="18">Her ayın 18. günü</option><option value="19">Her ayın 19. günü</option><option value="20">Her ayın 20. günü</option><option value="21">Her ayın 21. günü</option><option value="22">Her ayın 22. günü</option><option value="23">Her ayın 23. günü</option><option value="24">Her ayın 24. günü</option><option value="25">Her ayın 25. günü</option><option value="26">Her ayın 26. günü</option><option value="27">Her ayın 27. günü</option><option value="28">Her ayın 28. günü</option><option value="29">Her ayın 29. günü</option><option value="30">Her ayın 30. günü</option><option value="31">Her ayın 31. günü</option><option value="last">Her ayın son günü</option></select>
-                    </div>
-                </div>
-
-                <!-- HATIRLATICI (REMINDER) BÖLÜMÜ -->
-                <div class="rounded-2xl border border-slate-200 dark:border-slate-800 p-4 bg-white dark:bg-slate-900 shadow-sm">
-                    <div class="flex items-center justify-between mb-3">
-                        <div class="flex items-center gap-2">
-                            <div class="w-7 h-7 rounded-lg bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center">
-                                <i class="ph-fill ph-alarm text-base"></i>
-                            </div>
-                            <div>
-                                <h4 class="text-sm font-bold text-slate-800 dark:text-slate-100">Hatırlatıcı (Reminder)</h4>
-                                <p id="detailReminderStatusText" class="text-xs text-slate-500 dark:text-slate-400">Bu görev için kurulu bir hatırlatıcı yok.</p>
-                            </div>
-                        </div>
-                        <button id="clearReminderBtn" onclick="clearTaskReminder()" class="hidden text-xs font-semibold text-rose-600 dark:text-rose-400 hover:underline">
-                            İptal Et
-                        </button>
-                    </div>
-
-                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-                        <input type="datetime-local" id="detailReminderInput" class="flex-1 px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-brand-500">
-                        <button onclick="saveTaskReminder()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold shadow-sm transition flex items-center justify-center gap-1.5 shrink-0">
-                            <i class="ph-bold ph-bell-simple-ringing"></i>
-                            <span>Hatırlatıcı Kur</span>
-                        </button>
-                    </div>
-
-                    <div class="mt-2.5 flex flex-wrap items-center gap-1.5">
-                        <span class="text-[11px] text-slate-400 mr-1">Hızlı Kur:</span>
-                        <button onclick="setQuickReminder(15)" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">+15 Dk</button>
-                        <button onclick="setQuickReminder(60)" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">+1 Saat</button>
-                        <button onclick="setQuickTomorrowMorning()" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">Yarın 09:00</button>
+                        <select id="detailRecMonthDay" onchange="saveDetailRecurrenceConfig()" class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-800 dark:text-slate-100">
+                            <!-- JS ile doldurulur -->
+                        </select>
                     </div>
                 </div>
 
@@ -2050,7 +846,14 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                             </button>
                         </div>
                     </div>
-                    <textarea id="detailNotesTextarea" rows="5" oninput="debouncedSaveTaskNotes()" onblur="saveTaskNotes(false)" placeholder="Bu görevle ilgili açıklamalar, toplantı tutanakları, linkler veya teknik notlar..." class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-slate-100 leading-relaxed focus:outline-none focus:border-brand-500 transition resize-y"></textarea>
+                    <textarea 
+                        id="detailNotesTextarea" 
+                        rows="5" 
+                        oninput="debouncedSaveTaskNotes()"
+                        onblur="saveTaskNotes(false)"
+                        placeholder="Bu görevle ilgili açıklamalar, toplantı tutanakları, linkler veya teknik notlar..." 
+                        class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-slate-100 leading-relaxed focus:outline-none focus:border-brand-500 transition resize-y"
+                    ></textarea>
                 </div>
 
                 <!-- YORUMLAR & GÜNCELLEMELER BÖLÜMÜ -->
@@ -2060,14 +863,19 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                             <div class="w-7 h-7 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
                                 <i class="ph-fill ph-chats-circle text-base"></i>
                             </div>
-                            <h4 class="text-sm font-bold text-slate-800 dark:text-slate-100">Yorumlar &amp; Güncellemeler</h4>
+                            <h4 class="text-sm font-bold text-slate-800 dark:text-slate-100">Yorumlar & Güncellemeler</h4>
                             <span id="detailCommentCountBadge" class="px-2 py-0.5 text-xs font-bold rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">0</span>
                         </div>
                     </div>
 
                     <form onsubmit="handleAddComment(event)" class="mb-4">
                         <div class="flex gap-2">
-                            <input type="text" id="newCommentInput" placeholder="Görev altına bir yorum veya ilerleme notu bırakın..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-brand-500 transition">
+                            <input 
+                                type="text" 
+                                id="newCommentInput" 
+                                placeholder="Görev altına bir yorum veya ilerleme notu bırakın..." 
+                                class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-brand-500 transition"
+                            >
                             <button type="submit" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm transition flex items-center gap-1.5 shrink-0">
                                 <i class="ph-bold ph-paper-plane-right"></i>
                                 <span>Gönder</span>
@@ -2078,194 +886,40 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                     <div id="detailCommentsList" class="space-y-2.5 max-h-72 overflow-y-auto pr-1"></div>
                 </div>
 
-            </div>
-        </div>
-    </div>
-
-    <!-- HIZLI GÖREV SİLME ONAY (İKAZ) MODALI -->
-    <div id="quickDeleteModal" onclick="closeQuickDeleteModal()" class="hidden fixed inset-0 z-[55] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-        <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-4">
-            <div class="flex items-start gap-3.5">
-                <div class="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-500/20 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
-                    <i class="ph-fill ph-warning-circle text-2xl"></i>
-                </div>
-                <div class="min-w-0 flex-1">
-                    <h3 class="text-base font-bold text-slate-900 dark:text-white">Görevi Silmek İstiyor Musunuz?</h3>
-                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-                        <span id="quickDeleteTaskTitle" class="font-semibold text-slate-800 dark:text-slate-200"></span> görevi panodan kalıcı olarak silinecek.
-                    </p>
-                </div>
-            </div>
-            <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-                <button type="button" onclick="closeQuickDeleteModal()" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-                    Vazgeç
-                </button>
-                <button type="button" id="confirmQuickDeleteBtn" onclick="confirmQuickDeleteTask()" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-md shadow-rose-500/25 transition flex items-center gap-1.5">
-                    <i class="ph-bold ph-trash"></i>
-                    <span>Evet, Hemen Sil</span>
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- ========================================================= -->
-    <!-- WINDOWS MASAÜSTÜ PAKETİ & CANLI GÜNCELLEME KÖPRÜSÜ MODALI  -->
-    <!-- ========================================================= -->
-    <div id="bridgeModal" onclick="closeBridgeModal()" class="fixed inset-0 z-[56] flex items-center justify-center p-4 bg-slate-900/65 backdrop-blur-sm overflow-y-auto hidden">
-        <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 w-full max-w-2xl rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden my-auto">
-            <!-- Modal Üst Bar -->
-            <div class="px-6 py-4 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between bg-slate-50/70 dark:bg-slate-900">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-md shadow-brand-500/25">
-                        <i class="ph-fill ph-shield-check text-xl"></i>
-                    </div>
-                    <div>
+                <!-- HATIRLATICI (REMINDER) BÖLÜMÜ (EN ALTA TAŞINDI) -->
+                <div class="rounded-2xl border border-slate-200 dark:border-slate-800 p-4 bg-white dark:bg-slate-900 shadow-sm">
+                    <div class="flex items-center justify-between mb-3">
                         <div class="flex items-center gap-2">
-                            <h3 class="text-base font-bold text-slate-900 dark:text-white">Windows Masaüstü &amp; Canlı Güncelleme Köprüsü</h3>
-                            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">%100 Antivirüs Dostu</span>
-                        </div>
-                        <p class="text-xs text-slate-500 dark:text-slate-400">İmzasız .exe veya .bat kullanmadan, Microsoft imzalı altyapıyla güvenli masaüstü kurulumu</p>
-                    </div>
-                </div>
-                <button onclick="closeBridgeModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-                    <i class="ph-bold ph-x text-lg"></i>
-                </button>
-            </div>
-
-            <div class="p-6 space-y-5 max-h-[82vh] overflow-y-auto">
-
-                <!-- BÖLÜM 1: %100 BİTDEFENDER DOSTU WINDOWS MASAÜSTÜ KURULUMU -->
-                <div class="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-brand-50 via-indigo-50/60 to-white dark:from-brand-950/40 dark:via-slate-900 dark:to-slate-900 border border-brand-200/80 dark:border-brand-500/30 space-y-4">
-                    <div class="space-y-1">
-                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600 text-white">
-                            <i class="ph-fill ph-shield-check"></i> Bitdefender &amp; Windows Defender %100 Güvenli Yöntem
-                        </span>
-                        <h4 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white pt-1">
-                            1. Adım: Temiz Uygulama Dosyasını (`Yaparim.html`) İndirin
-                        </h4>
-                        <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                            İçinde hiçbir betik/komut dosyası (<code>.bat</code> / <code>.exe</code>) barındırmayan saf <strong>Yaparim.html</strong> dosyasını indirin ve bilgisayarınızda sabit bir klasöre (örneğin <code>C:\Yaparim\Yaparim.html</code>) koyun.
-                        </p>
-                    </div>
-
-                    <div class="flex flex-wrap items-center gap-2.5">
-                        <button onclick="downloadStandaloneAppHTML()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white text-xs sm:text-sm font-bold shadow-md shadow-brand-500/25 transition">
-                            <i class="ph-bold ph-download-simple text-lg"></i>
-                            <span>Temiz Uygulamayı İndir (`Yaparim.html`)</span>
-                        </button>
-                        <button id="pwaInstallBtn" onclick="installPWAApp()" class="hidden items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
-                            <i class="ph-fill ph-windows-logo text-lg"></i>
-                            <span>Tek Tıkla Windows Uygulaması Kur (PWA)</span>
-                        </button>
-                    </div>
-
-                    <!-- Microsoft İmzalı Masaüstü Penceresi Kısayol Oluşturucu -->
-                    <div class="p-3.5 rounded-xl bg-white/90 dark:bg-slate-900/90 border border-slate-200/90 dark:border-slate-800 space-y-2.5">
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="text-xs font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
-                                <i class="ph-fill ph-app-window text-brand-600 dark:text-brand-400 text-base"></i>
-                                <span>Bağımsız Windows Penceresi (Sekmesiz .EXE Görünümü) Kısayolu:</span>
-                            </span>
-                        </div>
-                        <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                            Masaüstünde boş bir yere <strong>Sağ Tık → Yeni → Kısayol</strong> deyin ve aşağıdaki Microsoft dijital imzalı komutu kopyalayıp yapıştırın (<code>Yaparim.html</code> dosyasını koyduğunuz klasör yolunu yazabilirsiniz):
-                        </p>
-                        <div class="flex flex-col sm:flex-row gap-2">
-                            <input type="text" id="customInstallPathInput" oninput="updateShortcutPreviewCommand()" value="C:\Yaparim\Yaparim.html" class="sm:w-56 px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono text-slate-700 dark:text-slate-200 focus:outline-none focus:border-brand-500" title="Yaparim.html dosyasını kaydettiğiniz tam yol">
-                            <div class="flex-1 flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg px-2.5 py-1.5 border border-slate-200 dark:border-slate-700 min-w-0">
-                                <input type="text" id="shortcutCommandOutput" readonly="" value="&quot;C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe&quot; --app=&quot;file:///C:/Yaparim/Yaparim.html&quot;" class="w-full bg-transparent text-[11px] font-mono text-slate-700 dark:text-slate-200 focus:outline-none truncate">
-                                <button type="button" onclick="copyShortcutCommand()" class="px-2.5 py-1 rounded-md bg-brand-600 hover:bg-brand-700 text-white text-[11px] font-bold shrink-0 transition">
-                                    Kopyala
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- BÖLÜM 2: UZAK CANLI GÜNCELLEME KÖPRÜSÜ -->
-                <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 space-y-3.5">
-                    <div class="flex items-center justify-between gap-2">
-                        <div class="flex items-center gap-2">
-                            <div class="w-8 h-8 rounded-lg bg-emerald-100 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 flex items-center justify-center">
-                                <i class="ph-bold ph-cloud-arrow-down text-lg"></i>
+                            <div class="w-7 h-7 rounded-lg bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                                <i class="ph-fill ph-alarm text-base"></i>
                             </div>
                             <div>
-                                <h4 class="text-sm font-bold text-slate-900 dark:text-white">2. Adım: Canlı Güncelleme Köprüsü (Doğrudan Yerinde Güncelleme)</h4>
-                                <p class="text-[11px] text-slate-500 dark:text-slate-400">Uygulama açıkken yeni sürümü algılar ve tek tıkla kendi <code>Yaparim.html</code> dosyasını günceller</p>
+                                <h4 class="text-sm font-bold text-slate-800 dark:text-slate-100">Hatırlatıcı (Reminder)</h4>
+                                <p id="detailReminderStatusText" class="text-xs text-slate-500 dark:text-slate-400">Bu görev için kurulu bir hatırlatıcı yok.</p>
                             </div>
                         </div>
-                        <label class="inline-flex items-center gap-2 cursor-pointer select-none shrink-0">
-                            <input type="checkbox" id="autoCheckUpdatesToggle" onchange="saveBridgeSettings()" checked="" class="w-4 h-4 rounded text-brand-600 focus:ring-brand-500">
-                            <span class="text-xs font-semibold text-slate-700 dark:text-slate-300">Açılışta Denetle</span>
-                        </label>
-                    </div>
-
-                    <div class="space-y-2">
-                        <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                            Güncelleme Kanalı Raw URL (GitHub Gist Raw / GitHub Pages)
-                        </label>
-                        <div class="flex flex-col sm:flex-row gap-2">
-                            <input type="url" id="updateChannelUrlInput" oninput="saveBridgeSettings()" placeholder="https://gist.githubusercontent.com/kullanici/.../raw/Yaparim.html" class="flex-1 px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-brand-500">
-                            <button onclick="saveBridgeSettings(); checkRemoteUpdate(false, false);" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition shrink-0 flex items-center justify-center gap-1.5">
-                                <i class="ph-bold ph-arrows-clockwise"></i>
-                                <span>Güncellemeleri Denetle</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Yeni Güncelleme Bulundu Banner'ı -->
-                    <div id="updateAvailableBanner" class="hidden p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-300 dark:border-emerald-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div class="flex items-center gap-2.5">
-                            <i class="ph-fill ph-sparkle text-emerald-600 dark:text-emerald-300 text-xl shrink-0"></i>
-                            <div>
-                                <p id="updateAvailableTitle" class="text-xs font-bold text-emerald-900 dark:text-emerald-200">Yeni Sürüm Hazır!</p>
-                                <p class="text-[11px] text-emerald-700 dark:text-emerald-300/90">Tüm görevleriniz ve notlarınız korunarak mevcut dosyanızın üzerine yazılır.</p>
-                            </div>
-                        </div>
-                        <button onclick="applyLiveUpdate()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow transition shrink-0">
-                            Dosyamı Doğrudan Güncelle
+                        <button id="clearReminderBtn" onclick="clearTaskReminder()" class="hidden text-xs font-semibold text-rose-600 dark:text-rose-400 hover:underline">
+                            İptal Et
                         </button>
                     </div>
 
-                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-200/70 dark:border-slate-700/60">
-                        <span id="updateCheckStatusText" class="text-[11px] text-slate-500 dark:text-slate-400">Kurulu sürüm: v2.0.0 — Köprü hazır.</span>
-                        <button onclick="checkRemoteUpdate(true, false)" class="text-[11px] font-semibold text-brand-600 dark:text-brand-400 hover:underline">
-                            🧪 Simülasyon: v2.1.0 Güncellemesini Test Et
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                        <input 
+                            type="datetime-local" 
+                            id="detailReminderInput" 
+                            class="flex-1 px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-brand-500"
+                        >
+                        <button onclick="saveTaskReminder()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold shadow-sm transition flex items-center justify-center gap-1.5 shrink-0">
+                            <i class="ph-bold ph-bell-simple-ringing"></i>
+                            <span>Hatırlatıcı Kur</span>
                         </button>
                     </div>
-                </div>
 
-                <!-- BÖLÜM 3: YEREL DİSK VERİ KÖPRÜSÜ & YEDEKLEME -->
-                <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 space-y-3">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <div class="flex items-center gap-2">
-                            <div class="w-8 h-8 rounded-lg bg-amber-100 dark:bg-amber-500/20 text-amber-600 dark:text-amber-300 flex items-center justify-center">
-                                <i class="ph-fill ph-hard-drives text-lg"></i>
-                            </div>
-                            <div>
-                                <h4 class="text-sm font-bold text-slate-900 dark:text-white">3. Yerel Disk Veri Köprüsü &amp; Yedekleme</h4>
-                                <p class="text-[11px] text-slate-500 dark:text-slate-400">Uygulama güncellense bile verileriniz bilgisayarınızda ayrı ve güvende tutulur</p>
-                            </div>
-                        </div>
-                        <span id="localFileStatusBadge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-300 shrink-0">
-                            ⚪ Tarayıcı/Profil Hafızası Aktif
-                        </span>
-                    </div>
-
-                    <div class="flex flex-wrap items-center gap-2 pt-1">
-                        <button onclick="connectLocalDataFile()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
-                            <i class="ph-bold ph-link"></i>
-                            <span>Bilgisayarda Veri Dosyası Bağla (`yaparim-veriler.json`)</span>
-                        </button>
-                        <button onclick="exportFullBackupJSON()" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-xs font-semibold transition flex items-center gap-1.5">
-                            <i class="ph-bold ph-download-simple"></i>
-                            <span>JSON Yedek İndir</span>
-                        </button>
-                        <label class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer">
-                            <i class="ph-bold ph-upload-simple"></i>
-                            <span>Yedek Yükle</span>
-                            <input type="file" accept=".json" onchange="importFullBackupJSON(event)" class="hidden">
-                        </label>
+                    <div class="mt-2.5 flex flex-wrap items-center gap-1.5">
+                        <span class="text-[11px] text-slate-400 mr-1">Hızlı Kur:</span>
+                        <button onclick="setQuickReminder(15)" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">+15 Dk</button>
+                        <button onclick="setQuickReminder(60)" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">+1 Saat</button>
+                        <button onclick="setQuickTomorrowMorning()" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">Yarın 09:00</button>
                     </div>
                 </div>
 
@@ -4982,5 +3636,5 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             initApp();
         };
     </script>
-
-</body></html>
+</body>
+</html>
