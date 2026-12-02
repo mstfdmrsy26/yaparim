@@ -930,6 +930,154 @@
     <!-- ZAMANI GELEN HATIRLATICI ALARM POPUP ALANI -->
     <div id="alarmAlertsContainer" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-3 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
+    <!-- HIZLI GÖREV SİLME İKAZ MODALI -->
+    <div id="quickDeleteModal" onclick="closeQuickDeleteModal()" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl shadow-2xl border border-rose-200 dark:border-rose-900/60 overflow-hidden">
+            <div class="p-5 space-y-3">
+                <div class="flex items-start gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-500/20 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+                        <i class="ph-fill ph-warning-circle text-xl"></i>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <h3 class="text-base font-bold text-slate-900 dark:text-white">Görevi Silmek İstiyor Musunuz?</h3>
+                        <p id="quickDeleteTaskTitle" class="text-xs sm:text-sm font-semibold text-rose-600 dark:text-rose-400 mt-1 break-words"></p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Bu görev ve bağlı notları/yorumları kalıcı olarak kaldırılacak.</p>
+                    </div>
+                </div>
+                <div class="pt-2 flex items-center justify-end gap-2">
+                    <button type="button" onclick="closeQuickDeleteModal()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                        Vazgeç
+                    </button>
+                    <button id="confirmQuickDeleteBtn" type="button" onclick="confirmQuickDeleteTask()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-md shadow-rose-500/20 transition">
+                        Evet, Hemen Sil
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- KÖPRÜ & GÜNCELLEME MERKEZİ MODALI -->
+    <div id="bridgeModal" onclick="closeBridgeModal()" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/65 backdrop-blur-sm overflow-y-auto">
+        <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 w-full max-w-2xl rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden my-auto">
+            <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/70 dark:bg-slate-800/40">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-brand-50 dark:bg-brand-500/15 text-brand-600 dark:text-brand-400 flex items-center justify-center">
+                        <i class="ph-bold ph-cloud-arrow-down text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900 dark:text-white">Köprü & Güncelleme Merkezi</h3>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400">Canlı sürüm kontrolü, masaüstü kısayolu ve veri yedekleme</p>
+                    </div>
+                </div>
+                <button onclick="closeBridgeModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                    <i class="ph-bold ph-x text-base"></i>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-5 max-h-[82vh] overflow-y-auto text-xs sm:text-sm">
+                <!-- Yeni Sürüm Bulundu Uyarısı -->
+                <div id="updateAvailableBanner" class="hidden p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/35 border border-emerald-200 dark:border-emerald-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <p id="updateAvailableTitle" class="font-bold text-emerald-800 dark:text-emerald-300">Yeni Sürüm Hazır!</p>
+                        <p class="text-xs text-emerald-700/80 dark:text-emerald-400/80 mt-0.5">Verileriniz tarayıcı hafızasında ve bağlı dosyada korunur.</p>
+                    </div>
+                    <button onclick="applyLiveUpdate()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow transition shrink-0">
+                        Dosyamı Doğrudan Güncelle
+                    </button>
+                </div>
+
+                <!-- 1. Canlı Güncelleme Köprüsü -->
+                <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/30 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-bold text-slate-800 dark:text-white">1. Canlı Güncelleme Köprüsü (Raw HTML URL)</span>
+                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-brand-50 dark:bg-brand-500/15 text-brand-600 dark:text-brand-300">v2.0.0</span>
+                    </div>
+                    <input
+                        type="url"
+                        id="updateChannelUrlInput"
+                        oninput="saveBridgeSettings()"
+                        placeholder="https://raw.githubusercontent.com/mstfdmrsy26/yaparim/main/index.html"
+                        class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:border-brand-500"
+                    >
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                        <label class="inline-flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
+                            <input type="checkbox" id="autoCheckUpdatesToggle" onchange="saveBridgeSettings()" class="rounded border-slate-300 text-brand-600 focus:ring-brand-500">
+                            <span>Açılışta otomatik kontrol et</span>
+                        </label>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="checkRemoteUpdate(true, false)" class="px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-500/30 text-xs font-semibold hover:bg-amber-100 transition">
+                                Simülasyon: v2.1.0 Test
+                            </button>
+                            <button type="button" onclick="saveBridgeSettings(); checkRemoteUpdate(false, false);" class="px-3.5 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow transition">
+                                Şimdi Güncellemeleri Denetle
+                            </button>
+                        </div>
+                    </div>
+                    <p id="updateCheckStatusText" class="text-[11px] text-slate-500 dark:text-slate-400">Henüz güncelleme denetimi yapılmadı.</p>
+                </div>
+
+                <!-- 2. Antivirüs Dostu Dosya & Masaüstü Kısayol -->
+                <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/30 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="font-bold text-slate-800 dark:text-white">2. Temiz Uygulama Dosyası & Masaüstü Kısayolu</span>
+                        <button type="button" onclick="downloadStandaloneAppHTML()" class="px-3.5 py-1.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold hover:opacity-90 transition">
+                            Temiz Uygulamayı İndir (Yaparim.html)
+                        </button>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-slate-500 dark:text-slate-400 mb-1">Dosya Yolu</label>
+                        <input
+                            type="text"
+                            id="customInstallPathInput"
+                            oninput="updateShortcutPreviewCommand()"
+                            value="C:\Yaparim\Yaparim.html"
+                            class="w-full px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:border-brand-500"
+                        >
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <input
+                            type="text"
+                            id="shortcutCommandOutput"
+                            readonly
+                            class="flex-1 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-[11px] font-mono text-slate-600 dark:text-slate-300"
+                        >
+                        <button type="button" onclick="copyShortcutCommand()" class="px-3 py-1.5 rounded-xl bg-brand-50 dark:bg-brand-500/15 text-brand-700 dark:text-brand-300 text-xs font-bold hover:bg-brand-100 transition shrink-0">
+                            Kopyala
+                        </button>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 pt-1">
+                        <button id="pwaInstallBtn" type="button" onclick="installPWAApp()" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                            <i class="ph-bold ph-download-simple"></i>
+                            <span>Tarayıcıdan Yükle</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 3. Yerel Veri Dosyası & JSON Yedek -->
+                <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/30 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="font-bold text-slate-800 dark:text-white">3. Veri Güvenliği & JSON Yedek</span>
+                        <span id="localFileStatusBadge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                            Tarayıcı Hafızası Aktif
+                        </span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="connectLocalDataFile()" class="px-3 py-1.5 rounded-xl bg-brand-50 dark:bg-brand-500/15 text-brand-700 dark:text-brand-300 text-xs font-bold hover:bg-brand-100 transition">
+                            Yerel JSON Dosyası Bağla
+                        </button>
+                        <button type="button" onclick="exportFullBackupJSON()" class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-50 transition">
+                            Yedek İndir (.json)
+                        </button>
+                        <label class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-50 cursor-pointer transition">
+                            <span>Yedek Yükle</span>
+                            <input type="file" accept=".json,application/json" onchange="importFullBackupJSON(event)" class="hidden">
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- KÜÇÜK BİLGİ BİLDİRİMİ (TOAST) -->
     <div id="toastContainer" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[60] flex flex-col items-center gap-2 pointer-events-none"></div>
 
